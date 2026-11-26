@@ -19,7 +19,7 @@ LESSONS = ROOT / 'LooseningWorry/Resources/lessons.json'
 sys.path.insert(0, str(ROOT / 'Scripts/lesson-art'))
 import art  # noqa: E402
 
-TINTS = {art.VT: 'violet', art.BT: 'blue', art.AT: 'amber', art.GT: 'green'}
+TINTS = {art.VT: 'violet', art.ST: 'accent', art.AT: 'amber', art.GT: 'green'}
 # Button labels as written, and the task each opens (`LessonAction` in LessonCatalog.swift).
 ACTIONS = {
     'Log a loop': 'logLoop', 'Open Insights': 'openInsights', 'Open Settings': 'openSettings',

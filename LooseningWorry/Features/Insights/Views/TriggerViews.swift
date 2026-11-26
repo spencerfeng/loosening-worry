@@ -286,7 +286,7 @@ private struct ShareRow: View {
     }
 }
 
-/// When the person noticed the habit, oldest first: gray afterwards, blue while it was happening. VoiceOver
+/// When the person noticed the habit, oldest first: gray afterwards, sage while it was happening. VoiceOver
 /// reads the answers in order, so the trend is there without the colors.
 private struct NoticedCard: View {
     let detail: TriggerDetail

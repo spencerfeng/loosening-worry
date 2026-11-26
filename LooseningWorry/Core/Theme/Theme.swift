@@ -27,13 +27,16 @@ extension Theme {
         case accentSoft
         /// Fills and outlines the current row of a list, paler than `accentTint`.
         case accentWash, accentBorder
-        /// Tints the soft shadows under accent elements; the same blue in light and dark, used at low opacity.
+        /// Tints the soft shadows under accent elements; the same sage in light and dark, used at low opacity.
         case accentShadow
         /// The dashed outline of an accent action that adds something, such as "+ Add your own".
         case accentOutline
-        /// Accent fills that carry small white text, such as Home's Log banner. Darker than `accent` in dark mode,
+        /// Accent fills that carry small white text, such as the button on Home's Log banner. Darker than `accent` in
+        /// dark mode,
         /// where `accent` is too light for small white text (ADR 0006).
         case accentFill
+        /// Text on `accentTint`, such as Home's banner: a near-black sage in light, a pale one in dark (ADR 0008).
+        case accentOnTint
         // Hues, named by colour, not by the tool that uses them
         case greenStrong, greenTint, greenOnTint
         case amberStrong, amberTint, amberOnTint
@@ -42,6 +45,9 @@ extension Theme {
         /// Brighter fills for charts and rings, which carry no text; `Strong` stays darker for icons and text
         /// (ADR 0005).
         case greenFill, amberFill
+        /// The check-in's unpleasant side and the course's progress, which carry no text or carry `background` as their
+        /// ink (ADR 0006, 0008). Lighter than `violetStrong` in light mode, darker in dark.
+        case violetFill
         /// Shapes for what a habit gave and when it was noticed: the old habit's share of Insights' bars and Nice
         /// catch's no-better dots in red, and gray for afterwards or an unclear result (ADR 0007).
         case redFill, grayFill
@@ -68,6 +74,7 @@ extension Theme {
             case .accentShadow: .accentShadow
             case .accentOutline: .accentOutline
             case .accentFill: .accentFill
+            case .accentOnTint: .accentOnTint
             case .greenStrong: .greenStrong
             case .greenTint: .greenTint
             case .greenOnTint: .greenOnTint
@@ -82,6 +89,7 @@ extension Theme {
             case .violetOnTint: .violetOnTint
             case .greenFill: .greenFill
             case .amberFill: .amberFill
+            case .violetFill: .violetFill
             case .redFill: .redFill
             case .grayFill: .grayFill
             }

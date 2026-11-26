@@ -4,7 +4,8 @@ Date: 2026-10-24
 
 ## Status
 
-Accepted. Extends ADR 0001.
+Accepted. Extends ADR 0001. The values below are blue; ADR 0008 replaced them with sage, and `accentPressed`
+now matches `accentText` in dark mode.
 
 ## Context
 

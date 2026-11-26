@@ -4,7 +4,8 @@ Date: 2026-10-29
 
 ## Status
 
-Accepted. Extends ADR 0001.
+Accepted. Extends ADR 0001. ADR 0008 replaced the values below and gave `amberFill` a dark value of its own, so
+"one color in both appearances" now holds for `greenFill` only.
 
 ## Context
 

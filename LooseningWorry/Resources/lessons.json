@@ -13,13 +13,13 @@
         "kind": "idea",
         "title": "It's not a flaw in you",
         "body": "That late-night spin can feel like proof that something is wrong with you. It's more ordinary than that. Your brain is doing something it has practiced many times, the same way your hand reaches for your phone without asking you first.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
         "title": "Anxiety can run on autopilot",
         "body": "A lot of anxiety works like a habit. Something sets it off, you respond in a familiar way, and you get a brief payoff. Each time the cycle repeats, it gets a little more automatic.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -44,7 +44,7 @@
         "title": "Catch worry switching on",
         "body": "Sometime today, notice one moment when worry starts up on its own. You don't need to do anything about it. Just say to yourself, \"There it is.\"",
         "footer": "Loosening Worry is a self-help app, not therapy or a diagnosis. If anxiety is making daily life very hard, talk to a doctor.",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -62,7 +62,7 @@
         "kind": "idea",
         "title": "Three parts, every time",
         "body": "Habits run as small loops with three parts. A **trigger** sets it off: a place, a feeling, a thought. A **behavior** follows: the thing you do. Then comes a **result**: what you get, or what you feel, right afterward.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -93,7 +93,7 @@
         "title": "Log your first loop",
         "body": "When you catch one today, tap + and choose a trigger, a behavior and a result. The app then asks when you noticed it; any answer is fine. It doesn't need to be a worry loop yet. Any habit counts.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -105,7 +105,7 @@
       {
         "kind": "hook",
         "body": "You've read the email five times. Nothing in it has changed, but you're still searching it for a hidden meaning.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -129,7 +129,7 @@
         "kind": "example",
         "title": "No reply yet",
         "body": "Leo feels a twinge of unease when his friend doesn't reply to a text (trigger). He scrolls back through the chat, guessing what he said wrong (behavior). He ends up more uneasy than before, and checks again (result).",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "tryIt",
@@ -142,7 +142,7 @@
         "title": "Log one worry loop",
         "body": "Log one loop where worrying is the behavior. If an uneasy feeling set it off, choose \"A worried feeling.\" If you're not sure what you did, choose \"Overthought it\" and keep going. A rough log is better than none.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -160,7 +160,7 @@
         "kind": "idea",
         "title": "Triggers are everywhere",
         "body": "A trigger is anything that sets a loop in motion. Some are outside you: a place, a time of day, a notification, a person's name on the screen. Others are inside: a thought, a memory, a sensation like a racing heart.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -191,7 +191,7 @@
         "title": "Note 3 triggers you noticed today",
         "body": "Notice three triggers today. Once a loop has run, log it, and pick your best guess for the behavior and result. Inside triggers count too: \"A worried feeling\" and \"A worrying thought\" are in the list. The trigger is today's focus.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -221,7 +221,7 @@
         "kind": "idea",
         "title": "Name the promise",
         "body": "You don't have to argue with worry. Start by asking what it's promising you this time: Safety? Being prepared? Avoiding blame? Once you can name the promise, you can start checking whether it keeps it.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "example",
@@ -240,7 +240,7 @@
         "title": "Log a loop and name what you hoped worry would do",
         "body": "Log a worry loop. Then tap \"Add details\" and, under \"How did it feel?\", add a few words on what you hoped the worry would do and what it did, like \"wanted to be ready, felt wired.\"",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -264,7 +264,7 @@
         "kind": "idea",
         "title": "The relief is real, and short",
         "body": "Putting something off brings a quick wave of relief. Your brain files that relief as the result, which is why avoiding feels so right in the moment. But the thing you avoided is still there, and so is the worry about it, often a little bigger.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -289,7 +289,7 @@
         "title": "Log one thing you put off",
         "body": "Log one loop where you avoided something or put it off. Choose \"Avoided it\" or \"Put it off.\" For the result, pick what it gave you later, not just in the first minute.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -307,7 +307,7 @@
         "kind": "idea",
         "title": "Each log is a dot",
         "body": "Every loop you've logged is a dot on a map. One dot doesn't say much. A handful start to show where your loops tend to begin, and when.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -338,7 +338,7 @@
         "title": "Review your loops in Insights",
         "body": "Open Insights and look at your week. Check your guess against what's there: what sets you off, when loops tend to start, and what your most common habit gave you. If you've logged only a few loops, that's fine. Look at what's there.",
         "action": "openInsights",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -362,7 +362,7 @@
         "kind": "idea",
         "title": "Same loop, different behavior",
         "body": "The shape is the same. A trigger brings unease, the behavior offers a quick change of feeling, and the result is what you get. The behavior may look harmless, even pleasant, but it's running the same loop.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -387,7 +387,7 @@
         "title": "Log a non-worry loop",
         "body": "Log one loop today where the behavior isn't worrying: scrolling, snacking, searching, tidying or anything else. If it's not on the list, add your own.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -411,7 +411,7 @@
         "kind": "idea",
         "title": "Earlier gives you room",
         "body": "When you catch a loop at the trigger, or in its first minute, there's a small gap before the habit takes over. You don't need to do anything with that gap yet. Just knowing it's there changes things.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -436,7 +436,7 @@
         "title": "Notice a loop while it's still happening",
         "body": "When you log a loop today, answer \"When did you notice?\" honestly. \"Afterwards\" is fine; that's where everyone starts. See if one loop today can be \"While it was happening.\"",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -466,7 +466,7 @@
         "kind": "idea",
         "title": "What comes next",
         "body": "In stage 2 you'll look more closely at the result: what each habit really gives you. That's the part that lets a habit loosen on its own.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "example",
@@ -485,7 +485,7 @@
         "title": "Look back at your first ten days in Insights",
         "body": "Open Insights and choose \"Last 4 weeks.\" Look at how many loops you've noticed since you started, and which triggers come up most. Each one is a loop you saw, instead of one that just ran.",
         "action": "openInsights",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -497,7 +497,7 @@
       {
         "kind": "hook",
         "body": "You finally put the phone down after twenty minutes of scrolling. Be honest: do you feel better than when you picked it up?",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -534,7 +534,7 @@
         "title": "Check the result honestly every time you log today",
         "body": "Log every loop you notice today. At \"What did it actually give you?\", take one breath and pick what you really feel, even if that's \"Not sure.\"",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -558,7 +558,7 @@
         "kind": "idea",
         "title": "Look at what it gives you",
         "body": "Think back over this month's worries. Whatever happened in the end, what did the worrying itself give you? Most people find it mostly left them tired and tense, whatever happened.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -583,7 +583,7 @@
         "title": "Notice what worrying gave you",
         "body": "The next time a worry runs today, log it. At \"What did it actually give you?\", pick what the worrying itself gave you, not how things turned out. Then tap \"Add details\" and, under \"How did it feel?\", add a few words, like \"the worry wore me out.\"",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -607,7 +607,7 @@
         "kind": "idea",
         "title": "Feeling it beats knowing it",
         "body": "You can know that worry doesn't help and still worry. Feeling the tightness it leaves behind gives your brain the raw information it learns from, and that's what shifts the habit.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -632,7 +632,7 @@
         "title": "Name where you feel a loop's result",
         "body": "After the next loop you log, scan your body and name where you feel its result. Tap \"Add details\" and write it under \"How did it feel?\", like \"tight chest\" or \"heavy stomach.\"",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -644,7 +644,7 @@
       {
         "kind": "hook",
         "body": "\"I'm not going to check again.\" Five minutes later you're checking again, and now you're annoyed with yourself too.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -668,7 +668,7 @@
         "kind": "example",
         "title": "Looking up symptoms",
         "body": "Ravi's doctor had checked the twinge and told him it was nothing to worry about. Still, whenever he felt it, he'd search his symptoms online. Even after reading it was probably nothing, he'd worry his last search had missed something, so he searched again, and again. For weeks he tried to force himself to stop, and kept giving in. This week he tried something different: when the urge came, he got curious about it instead of fighting it. He noticed how it felt: restless, a pull in his hands. Sometimes he searched anyway. But a few times the urge faded before he'd even picked up his phone.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "tryIt",
@@ -681,7 +681,7 @@
         "title": "Notice one urge without fighting it",
         "body": "When an urge comes, watch it for a few breaths. If you end up doing the habit, log the loop. If the urge passes, just notice that.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -693,7 +693,7 @@
       {
         "kind": "hook",
         "body": "The first time you notice that checking the news makes you feel worse, it's a small surprise. By the tenth time, the habit starts to feel less tempting.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -717,7 +717,7 @@
         "kind": "example",
         "title": "The budget spreadsheet",
         "body": "Hana's most common loop was money worry (trigger) followed by reopening her budget spreadsheet (behavior). She started paying close attention to what it gave her each time. After two weeks she reached for the spreadsheet less, and when she did, she stopped sooner.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "tryIt",
@@ -742,7 +742,7 @@
       {
         "kind": "hook",
         "body": "You've locked the door. You go back to check. It's locked. On the way to the car, you wonder whether you checked properly.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -766,7 +766,7 @@
         "kind": "example",
         "title": "Refresh, refresh",
         "body": "Waiting to hear back about a job (trigger), Ben refreshed his email every few minutes (behavior). Each refresh brought a flicker of hope, then a drop. When he paid attention, the calm from each check lasted less than a minute (result).",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "tryIt",
@@ -797,7 +797,7 @@
         "kind": "idea",
         "title": "The second loop",
         "body": "Many people stack a second loop on top of the first. The trigger is noticing the habit. The behavior is criticizing yourself. The result is usually more tension, which feeds the next round of worry.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -828,7 +828,7 @@
         "title": "Log a self-criticism loop",
         "body": "Log one self-criticism loop today. If it isn't in your list of behaviors, add your own, like \"Criticized myself.\"",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -852,7 +852,7 @@
         "kind": "idea",
         "title": "Your logs remember",
         "body": "Every result you've logged is a record of what your habits give you. Looking back can show a change your day-to-day memory missed.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -877,7 +877,7 @@
         "title": "Look at what your habits gave you in Insights",
         "body": "Open Insights and look at your most common habit: what has it given you? Next time it shows up, notice whether it feels the way the numbers say.",
         "action": "openInsights",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -901,7 +901,7 @@
         "kind": "idea",
         "title": "The difference is in the result",
         "body": "A helpful response usually ends something. The problem gets handled, and the worry eases and stays eased. A loop tends to repeat: the same thoughts, the same checks, nothing new happening.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -926,7 +926,7 @@
         "title": "Sort one loop: helpful or not?",
         "body": "Log one loop and sort it honestly. If it really helped, choose \"It actually helped.\" If it didn't, notice what it gave you instead.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -956,7 +956,7 @@
         "kind": "idea",
         "title": "What comes next",
         "body": "In stage 3 you'll use four tools that feel better than the old habit: curiosity, breathing, noting and kindness. You'll find them in Log a loop, under \"Nothing yet, I'm in it now,\" and on Home under \"Feeling it now?\" They work best now, after you've seen what the old habits really give you.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "example",
@@ -975,7 +975,7 @@
         "title": "Log the habit that's lost the most shine",
         "body": "Pick the habit that feels least rewarding now. The next time it shows up, log it and take your time at \"What did it actually give you?\" Notice whether it pulls at you the way it used to.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -987,7 +987,7 @@
       {
         "kind": "hook",
         "body": "Think of the last time you were really curious about something: a mystery, a new place, a puzzle. Notice how different that feels from worry.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1024,7 +1024,7 @@
         "title": "Use Get curious once",
         "body": "The next time a loop starts, tap +, choose what set it off, then \"Nothing yet, I'm in it now\" and Get curious. Follow it to the end and answer how you feel, so you can see how it compares with the old habit.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -1036,7 +1036,7 @@
       {
         "kind": "hook",
         "body": "\"Anxious\" sounds like one solid thing. Up close it's more like weather: a flutter here, a tightness there, a wave of heat that comes and goes.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1060,7 +1060,7 @@
         "kind": "example",
         "title": "Three sensations",
         "body": "Before a flight, Felix felt \"panicky.\" When he looked closely, he found three things: a fluttering in his stomach, tingling hands and a tight throat. The fluttering came in waves. The tingling faded after a few minutes.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "tryIt",
@@ -1091,7 +1091,7 @@
         "kind": "idea",
         "title": "Naming makes space",
         "body": "When you name what's happening (\"thinking,\" \"tight,\" \"worrying\"), you shift from being inside the experience to watching it. The thought is still there, but now there's a little room around it.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1122,7 +1122,7 @@
         "title": "Use Note it during a loop",
         "body": "The next time you're caught in a loop, meet it with Note it from Log a loop, as on day 21. Tap a word each time you notice something, until it ends.",
         "action": "logLoop",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -1134,7 +1134,7 @@
       {
         "kind": "hook",
         "body": "Before a hard phone call, you notice your breath is fast and high in your chest, as if you're already running.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1158,7 +1158,7 @@
         "kind": "example",
         "title": "Ten minutes to ten",
         "body": "Chris had a presentation at 10. At 9:50 they sat in a quiet corner and used Breathe for a minute: in for four, out for six. Their heart was still beating fast when they began, but they felt steady enough to start.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "tryIt",
@@ -1201,7 +1201,7 @@
         "kind": "idea",
         "title": "Awkward at first is normal",
         "body": "If kindness toward yourself feels strange, or even untrue, that's common. It's a new habit, and like any new habit it gets easier with practice.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "example",
@@ -1232,13 +1232,13 @@
       {
         "kind": "hook",
         "body": "The urge to check your phone feels like it will keep growing until you give in. Does it, though?",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
         "title": "Urges are waves",
         "body": "An urge builds, peaks and then falls, often within a few minutes. It feels as if it will keep growing forever, but it doesn't. The catch is that we usually act at the peak, so we never get to see it fall.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1287,7 +1287,7 @@
         "kind": "idea",
         "title": "Tools fit moments",
         "body": "Each tool suits a different kind of moment. Get curious helps when a feeling is strong and physical. Breathe helps when you're keyed up, or before something stressful. Note it helps when your mind is busy and racing. Be kind helps when you're being hard on yourself.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1318,7 +1318,7 @@
         "title": "Pick a tool for your top trigger",
         "body": "In Insights, tap the trigger at the top of \"What sets you off\" and choose a go-to tool for it. Its page shows how often your habits were no better, and how often meeting it with a tool left you lighter. Next time it shows up, meet it with your tool from Log a loop.",
         "action": "openInsights",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -1348,7 +1348,7 @@
         "kind": "idea",
         "title": "Plan on a good day",
         "body": "The best time to prepare for a bad day is on a good one. Pick the tool you'll reach for first, and keep a kind phrase ready in Be kind, so it's there when the harsh voice comes back.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "example",
@@ -1391,7 +1391,7 @@
         "kind": "idea",
         "title": "What to look for",
         "body": "Compare your weeks. You may have logged more loops as you got better at noticing, or fewer as some loosened. Look at what your common habits gave you, and how you felt after meeting your loops with a tool.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "idea",
@@ -1416,7 +1416,7 @@
         "title": "Compare your weeks in Insights",
         "body": "Open Insights, choose \"Last 4 weeks\" and compare the oldest week on the chart with this one. Then tap your top trigger to see how the old habit and the tools compare.",
         "action": "openInsights",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   },
@@ -1446,7 +1446,7 @@
         "kind": "idea",
         "title": "Come back any time",
         "body": "All thirty lessons stay here. Revisit one when a loop feels stuck or you'd like a refresher. Home will suggest one now and then.",
-        "tint": "blue"
+        "tint": "accent"
       },
       {
         "kind": "example",
@@ -1465,7 +1465,7 @@
         "title": "Check your daily reminder",
         "body": "It's in Settings. From now on it asks how you are instead of naming a lesson, and opens a check-in. Keep it, move it to a time that suits life after the course, or turn it off if you'd rather come back on your own.",
         "action": "openSettings",
-        "tint": "blue"
+        "tint": "accent"
       }
     ]
   }

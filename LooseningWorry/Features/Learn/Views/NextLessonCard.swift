@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The next lesson, and how far through the course the person is; opens the lesson. On Home, headed "Lesson", and
-/// atop Learn, headed "Up next", where it sits above the whole list.
+/// The next lesson, and how far through the course the person is; opens the lesson. On Home, headed "Lesson" and drawn
+/// in the accent like the rest of Home, and atop Learn, headed "Up next" in the course's violet, where it sits above
+/// the whole list (ADR 0008).
 struct NextLessonCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -11,6 +12,42 @@ struct NextLessonCard: View {
 
     enum Heading {
         case lesson, upNext
+
+        var dayColor: Theme.ColorRole {
+            switch self {
+            case .lesson: .textTertiary
+            case .upNext: .violetStrong
+            }
+        }
+
+        var buttonColor: Theme.ColorRole {
+            switch self {
+            case .lesson: .accentFill
+            case .upNext: .violetFill
+            }
+        }
+
+        /// White on the accent; on violet, the page's own color, as the violet is light in dark mode (ADR 0006).
+        var arrowColor: Theme.ColorRole {
+            switch self {
+            case .lesson: .textOnAccent
+            case .upNext: .background
+            }
+        }
+
+        var progressColor: Theme.ColorRole {
+            switch self {
+            case .lesson: .accent
+            case .upNext: .violetFill
+            }
+        }
+
+        var trackColor: Theme.ColorRole {
+            switch self {
+            case .lesson: .surfaceSunken
+            case .upNext: .violetTint
+            }
+        }
     }
 
     var body: some View {
@@ -23,7 +60,7 @@ struct NextLessonCard: View {
                 topRow {
                     Text(dayLine)
                         .fontWeight(.bold)
-                        .foregroundStyle(.theme(.violetOnTint))
+                        .foregroundStyle(.theme(heading.dayColor))
                     if !dynamicTypeSize.isAccessibilitySize {
                         Spacer()
                     }
@@ -42,13 +79,13 @@ struct NextLessonCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "arrow.right")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(.theme(.textOnAccent))
+                        .foregroundStyle(.theme(heading.arrowColor))
                         .frame(width: 40, height: 40)
-                        .background(.theme(.violetStrong), in: .circle)
+                        .background(.theme(heading.buttonColor), in: .circle)
                         .accessibilityHidden(true)
                 }
                 ProgressView(value: Double(card.daysCompleted), total: Double(max(card.totalDays, 1)))
-                    .progressViewStyle(CourseProgressStyle())
+                    .progressViewStyle(CourseProgressStyle(fill: heading.progressColor, track: heading.trackColor))
                     .accessibilityLabel(Text(LocalizedStringResource(
                         "home.lesson.progress",
                         defaultValue: "\(card.daysCompleted) of \(card.totalDays) lessons done",
@@ -79,16 +116,19 @@ struct NextLessonCard: View {
     }
 }
 
-/// The course's progress as a thin violet bar.
+/// The course's progress as a thin bar, violet unless told otherwise.
 struct CourseProgressStyle: ProgressViewStyle {
+    var fill = Theme.ColorRole.violetFill
+    var track = Theme.ColorRole.violetTint
+
     func makeBody(configuration: Configuration) -> some View {
         Capsule()
-            .fill(.theme(.violetTint))
+            .fill(.theme(track))
             .frame(height: 6)
             .overlay(alignment: .leading) {
                 GeometryReader { proxy in
                     Capsule()
-                        .fill(.theme(.violetStrong))
+                        .fill(.theme(fill))
                         .frame(width: proxy.size.width * (configuration.fractionCompleted ?? 0))
                 }
             }

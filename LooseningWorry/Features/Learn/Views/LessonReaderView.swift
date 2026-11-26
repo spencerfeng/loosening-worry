@@ -95,7 +95,7 @@ private struct ReaderHeader: View {
                 HStack(spacing: 4) {
                     ForEach(reader.lesson.cards.indices, id: \.self) { index in
                         Capsule()
-                            .fill(.theme(index <= reader.index ? .violetStrong : .border))
+                            .fill(.theme(index <= reader.index ? .violetFill : .violetTint))
                             .frame(height: 4)
                     }
                 }
@@ -273,7 +273,7 @@ private struct LessonDoneView: View {
                     .font(.system(size: 38, weight: .heavy))
                     .foregroundStyle(.theme(.textOnAccent))
                     .frame(width: 88, height: 88)
-                    .background(.theme(.violetStrong), in: .circle)
+                    .background(.theme(.accentFill), in: .circle)
                     .accessibilityHidden(true)
                 Text(LocalizedStringResource("lesson.done.title", defaultValue: "Day \(reader.lesson.day) done"))
                     .font(.theme(.title))
@@ -378,7 +378,7 @@ extension LessonCard.Tint {
     var role: Theme.ColorRole {
         switch self {
         case .violet: .violetTint
-        case .blue: .accentTint
+        case .accent: .accentTint
         case .amber: .amberTint
         case .green: .greenTint
         }

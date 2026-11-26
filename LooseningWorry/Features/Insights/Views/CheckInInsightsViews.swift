@@ -48,13 +48,14 @@ extension CheckInReport.ContextShare {
 }
 
 private extension Pleasantness.Side {
-    /// The check-in's own hues for each side: violet, gray and amber, as on its first step. These fill shapes, so they
-    /// use fill roles (ADR 0005, 0007); violet has none, as its strong shade already suits a fill.
+    /// The check-in's own hues for each side: mauve, gray and ochre, as on its first step. These fill shapes, so
+    /// unpleasant and neutral use fill roles (ADR 0005, 0007). Pleasant takes `amberStrong`, the deeper ochre the
+    /// design draws here, as `amberFill` is too pale beside the gray in light mode (ADR 0008).
     var color: Theme.ColorRole {
         switch self {
-        case .unpleasant: .violetStrong
+        case .unpleasant: .violetFill
         case .neutral: .grayFill
-        case .pleasant: .amberFill
+        case .pleasant: .amberStrong
         }
     }
 

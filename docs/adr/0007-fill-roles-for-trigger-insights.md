@@ -6,7 +6,8 @@ Date: 2026-11-06
 
 Accepted. Extends ADR 0001 and ADR 0005. `accentPaleFill` was removed on 2026-11-06, when the logger's "When did you
 notice?" went from three answers to two and "partway" went with it. Nice catch's "last times" dots also use `redFill`
-and `grayFill`, beside `greenFill`, under the same rule: shapes that carry no text.
+and `grayFill`, beside `greenFill`, under the same rule: shapes that carry no text. ADR 0008 replaced the red with
+clay (`#B5776C` / `#CFA198`); the gray is unchanged.
 
 ## Context
 

@@ -5,6 +5,7 @@ Date: 2026-10-31
 ## Status
 
 Accepted. Extends ADR 0001. Help, given below as an example, was removed on 2026-11-04; the decisions still stand.
+ADR 0008 replaced the blue values below: `accentFill` is now `#5B7B67` in both appearances, for the same reason.
 
 ## Context
 

@@ -144,16 +144,17 @@ private struct LessonRow: View {
         case .done:
             Image(systemName: "checkmark")
                 .font(.system(size: 14, weight: .heavy))
-                .foregroundStyle(.theme(.textOnAccent))
+                // The violet is light in dark mode, so the tick takes the page's own color (ADR 0006).
+                .foregroundStyle(.theme(.background))
                 .frame(width: 32, height: 32)
-                .background(.theme(.violetStrong), in: .circle)
+                .background(.theme(.violetFill), in: .circle)
         case .next:
             Text(row.lesson.day, format: .number)
                 .font(.theme(.subheadline))
                 .foregroundStyle(.theme(.violetOnTint))
                 .frame(width: 32, height: 32)
                 .background(.theme(.violetTint), in: .circle)
-                .overlay { Circle().strokeBorder(.theme(.violetStrong), lineWidth: 2) }
+                .overlay { Circle().strokeBorder(.theme(.violetFill), lineWidth: 2) }
         case .later:
             Text(row.lesson.day, format: .number)
                 .font(.theme(.subheadline))

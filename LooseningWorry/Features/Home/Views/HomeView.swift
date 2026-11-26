@@ -134,7 +134,7 @@ private struct LogBanner: View {
                 ))
                 .font(.theme(.caption))
             }
-            .foregroundStyle(.theme(.textOnAccent))
+            .foregroundStyle(.theme(.accentOnTint))
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: action) {
                 HStack(spacing: 6) {
@@ -144,12 +144,11 @@ private struct LogBanner: View {
                     Text("Log a loop")
                 }
                 .font(.theme(.callout))
-                .foregroundStyle(.theme(.accentText))
+                .foregroundStyle(.theme(.textOnAccent))
                 .padding(.leading, 12)
                 .padding(.trailing, 16)
                 .frame(minHeight: 44)
-                .background(.theme(.surface), in: .capsule)
-                .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+                .background(.theme(.accentFill), in: .capsule)
                 .contentShape(.capsule)
             }
             .buttonStyle(.plain)
@@ -157,7 +156,7 @@ private struct LogBanner: View {
         .padding(.vertical, 14)
         .padding(.leading, 18)
         .padding(.trailing, 14)
-        .background(.theme(.accentFill), in: .rect(cornerRadius: 20))
+        .background(.theme(.accentTint), in: .rect(cornerRadius: 20))
     }
 }
 
@@ -252,7 +251,7 @@ private struct ToolTile: View {
 
     private var label: some View {
         HStack(spacing: 10) {
-            ToolBadge(tool: tool)
+            ToolBadge(tool: tool, style: .neutral)
             Text(tool.name)
                 .font(.theme(.subheadline))
                 .foregroundStyle(.theme(.textPrimary))

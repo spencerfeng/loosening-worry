@@ -30,9 +30,9 @@ struct LessonCard: Decodable, Equatable, Sendable {
         case hook, idea, example, tryIt, task
     }
 
-    /// The panel behind a card's illustration, one of the tool hues.
+    /// The panel behind a card's illustration, named after the theme role it draws with.
     enum Tint: String, Decodable, Sendable {
-        case violet, blue, amber, green
+        case violet, accent, amber, green
     }
 
     let kind: Kind

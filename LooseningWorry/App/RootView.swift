@@ -49,7 +49,8 @@ struct RootView: View {
                 Color.clear
             }
         }
-        .tint(.theme(.accent))
+        // The selected tab, and the links and controls under it, take the link color, as in the design (ADR 0008).
+        .tint(.theme(.accentText))
         .sheet(isPresented: $model.isLogSheetPresented, onDismiss: model.screenClosed) {
             LogLoopView()
         }
