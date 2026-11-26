@@ -26,11 +26,13 @@ struct HomeView: View {
 
     private func content(now: Date) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.section) {
                 // At accessibility sizes the greeting needs the full width, so Settings moves above it.
                 if dynamicTypeSize.isAccessibilitySize {
-                    settingsButton
-                    HomeHeader(now: now)
+                    VStack(alignment: .leading, spacing: Theme.Spacing.item) {
+                        settingsButton
+                        HomeHeader(now: now)
+                    }
                 } else {
                     HStack(alignment: .center, spacing: 12) {
                         HomeHeader(now: now)
@@ -39,18 +41,21 @@ struct HomeView: View {
                     }
                 }
                 LogBanner { root.select(.log) }
-                Text(LocalizedStringResource("home.forYou", defaultValue: "For you today"))
-                    .font(.theme(.title3))
-                    .foregroundStyle(.theme(.textPrimary))
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, -6)
-                // Up to the actual time, like the week line below: a check-in just saved is later than the timeline's
-                // minute, and would otherwise not count until the next one.
-                CheckInRow(today: HomeContent.checkInsToday(checkIns, now: .now, calendar: .current)) {
-                    root.openCheckIn()
-                }
-                if let card = HomeContent.nextLesson(progress: lessonProgress, catalog: .bundled) {
-                    NextLessonCard(card: card) { root.openLesson(card.lesson) }
+                VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
+                    Text(LocalizedStringResource("home.forYou", defaultValue: "For you today"))
+                        .font(.theme(.title3))
+                        .foregroundStyle(.theme(.textPrimary))
+                        .accessibilityAddTraits(.isHeader)
+                    VStack(spacing: Theme.Spacing.item) {
+                        // Up to the actual time, like the week line below: a check-in just saved is later than the
+                        // timeline's minute, and would otherwise not count until the next one.
+                        CheckInRow(today: HomeContent.checkInsToday(checkIns, now: .now, calendar: .current)) {
+                            root.openCheckIn()
+                        }
+                        if let card = HomeContent.nextLesson(progress: lessonProgress, catalog: .bundled) {
+                            NextLessonCard(card: card) { root.openLesson(card.lesson) }
+                        }
+                    }
                 }
                 QuickToolsGrid { root.openTool($0) }
                 // Counted up to the actual time, not the timeline's minute, which can be up to a minute behind: a
@@ -217,7 +222,7 @@ private struct QuickToolsGrid: View {
     let start: (QuickTool) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringResource("home.tools.title", defaultValue: "Quick tools"))
                     .font(.theme(.title3))
@@ -229,7 +234,10 @@ private struct QuickToolsGrid: View {
             }
             // One column at the largest text sizes, so the names aren't cut off.
             let columnCount = dynamicTypeSize.isAccessibilitySize ? 1 : 2
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columnCount), spacing: 10) {
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.item), count: columnCount),
+                spacing: Theme.Spacing.item,
+            ) {
                 ForEach(QuickTool.allCases) { tool in
                     ToolTile(tool: tool) { start(tool) }
                 }

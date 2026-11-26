@@ -11,7 +11,7 @@ struct ToolFinishView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack(spacing: Theme.Spacing.section) {
                 if model.asksHowItFelt {
                     VStack(spacing: 6) {
                         Text(LocalizedStringResource("tool.finish.title", defaultValue: "How do you feel now?"))

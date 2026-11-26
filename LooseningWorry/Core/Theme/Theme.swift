@@ -104,6 +104,20 @@ extension Color {
 }
 
 extension Theme {
+    /// The vertical rhythm of a page built as a list of sections: a wide gap between sections and tighter ones inside
+    /// them, so related things read as a group (ADR 0009). A card that stands alone, with its title inside, is a
+    /// section of its own; cards under one heading are items.
+    enum Spacing {
+        /// Between a page's sections, such as Home's banner, "For you today" and "Quick tools", or Insights' cards.
+        static let section: CGFloat = 28
+        /// Between the cards or tiles inside one section, or the parts of one block, such as a title and its switch.
+        static let item: CGFloat = 12
+        /// Between a section's heading and its first card, or a card and a note about it.
+        static let heading: CGFloat = 8
+    }
+}
+
+extension Theme {
     struct TextMetrics: Equatable, Sendable {
         let face: FontFace
         /// Point size at the default Dynamic Type setting.

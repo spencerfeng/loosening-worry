@@ -131,7 +131,7 @@ struct TriggerDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.section) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: detail.label)
                         .font(.theme(.title))

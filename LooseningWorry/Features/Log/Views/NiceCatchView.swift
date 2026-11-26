@@ -17,7 +17,7 @@ struct NiceCatchView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: Theme.Spacing.section) {
                 NiceCatchCelebration(hasAppeared: hasAppeared)
                 VStack(spacing: 8) {
                     Text(LocalizedStringResource("niceCatch.title", defaultValue: "Nice catch!"))
@@ -39,13 +39,15 @@ struct NiceCatchView: View {
             .padding(.top, 56)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionLabel(LocalizedStringResource(
-                    "niceCatch.suggestion.now",
-                    defaultValue: "Turn toward what's here now",
-                ))
-                ToolCard(tool: NiceCatch.suggestion, detail: NiceCatch.suggestion.reason) {
-                    runningTool = NiceCatch.suggestion
+            VStack(alignment: .leading, spacing: Theme.Spacing.item) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
+                    SectionLabel(LocalizedStringResource(
+                        "niceCatch.suggestion.now",
+                        defaultValue: "Turn toward what's here now",
+                    ))
+                    ToolCard(tool: NiceCatch.suggestion, detail: NiceCatch.suggestion.reason) {
+                        runningTool = NiceCatch.suggestion
+                    }
                 }
                 SecondaryButton(title: LocalizedStringResource("niceCatch.done", defaultValue: "Done"), action: done)
             }

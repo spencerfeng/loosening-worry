@@ -17,7 +17,7 @@ struct CheckInFinishedView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.section) {
                 summary
                 if let tool = suggestion.tool {
                     TryATool(tool: tool, start: { runningTool = $0 }, logLoop: logLoop)
@@ -94,12 +94,15 @@ private struct TryATool: View {
     let logLoop: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(LocalizedStringResource("checkIn.finished.tryATool", defaultValue: "Try a tool"))
-            ToolCard(tool: tool, detail: tool.reason) { start(tool) }
-            SectionLabel(LocalizedStringResource("checkIn.finished.orTry", defaultValue: "Or try"))
-                .padding(.top, 6)
-            OtherTools(tools: QuickTool.allCases.filter { $0 != tool }, start: start)
+        VStack(alignment: .leading, spacing: Theme.Spacing.section) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
+                SectionLabel(LocalizedStringResource("checkIn.finished.tryATool", defaultValue: "Try a tool"))
+                ToolCard(tool: tool, detail: tool.reason) { start(tool) }
+            }
+            VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
+                SectionLabel(LocalizedStringResource("checkIn.finished.orTry", defaultValue: "Or try"))
+                OtherTools(tools: QuickTool.allCases.filter { $0 != tool }, start: start)
+            }
             Button(action: logLoop) {
                 Text(LocalizedStringResource("checkIn.finished.logLoop", defaultValue: "Caught in a loop? Log it"))
                     .font(.theme(.callout))
@@ -122,8 +125,8 @@ private struct OtherTools: View {
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 10))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+            ? AnyLayout(VStackLayout(spacing: Theme.Spacing.item))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Theme.Spacing.item))
         layout {
             ForEach(tools) { tool in
                 Button { start(tool) } label: {

@@ -36,14 +36,18 @@ struct LogLoopView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        LogSummaryCard(model: model) { step in
-                            withAnimation(stepAnimation) { model.goTo(step) }
-                        }
-                        if let label = model.ownDraft.unsavedLabel {
-                            Text(Self.unsavedNote(label))
-                                .font(.theme(.caption))
-                                .foregroundStyle(.theme(.textSecondary))
+                    VStack(alignment: .leading, spacing: Theme.Spacing.section) {
+                        // The note on an answer that couldn't be saved belongs to the summary, so it sits close under
+                        // it.
+                        VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
+                            LogSummaryCard(model: model) { step in
+                                withAnimation(stepAnimation) { model.goTo(step) }
+                            }
+                            if let label = model.ownDraft.unsavedLabel {
+                                Text(Self.unsavedNote(label))
+                                    .font(.theme(.caption))
+                                    .foregroundStyle(.theme(.textSecondary))
+                            }
                         }
                         if model.isMeeting {
                             LogMeetIt(lastNoted: lastNoted) { tool in

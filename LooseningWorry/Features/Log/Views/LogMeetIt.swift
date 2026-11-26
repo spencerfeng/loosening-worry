@@ -54,10 +54,17 @@ struct LogMeetIt: View {
     let back: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.section) {
             if let lastNoted, let note = lastNoted.note {
                 LastTimeCard(note: note, loop: lastNoted)
             }
+            meet
+        }
+    }
+
+    /// The question, a card per tool, and the way back, spaced like the logger's other questions.
+    private var meet: some View {
+        VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(LocalizedStringResource("log.meetIt.question", defaultValue: "Meet the urge this time"))
                     .font(.theme(.title))
@@ -70,7 +77,7 @@ struct LogMeetIt: View {
                 .font(.theme(.body))
                 .foregroundStyle(.theme(.textSecondary))
             }
-            VStack(spacing: 10) {
+            VStack(spacing: Theme.Spacing.item) {
                 ForEach(QuickTool.allCases, id: \.self) { tool in
                     ToolCard(tool: tool, detail: tool.reason) { pick(tool) }
                 }

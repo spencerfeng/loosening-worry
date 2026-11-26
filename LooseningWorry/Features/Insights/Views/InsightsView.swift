@@ -60,17 +60,19 @@ struct InsightsView: View {
                 calendar: .current,
             )
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    Picker(selection: $subject) {
-                        Text(LocalizedStringResource("insights.show.loops", defaultValue: "Loops"))
-                            .tag(InsightsSubject.loops)
-                        Text(LocalizedStringResource("insights.show.checkIns", defaultValue: "Check-ins"))
-                            .tag(InsightsSubject.checkIns)
-                    } label: {
-                        Text(LocalizedStringResource("insights.show", defaultValue: "Show insights for"))
+                VStack(alignment: .leading, spacing: Theme.Spacing.section) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.item) {
+                        header
+                        Picker(selection: $subject) {
+                            Text(LocalizedStringResource("insights.show.loops", defaultValue: "Loops"))
+                                .tag(InsightsSubject.loops)
+                            Text(LocalizedStringResource("insights.show.checkIns", defaultValue: "Check-ins"))
+                                .tag(InsightsSubject.checkIns)
+                        } label: {
+                            Text(LocalizedStringResource("insights.show", defaultValue: "Show insights for"))
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    .pickerStyle(.segmented)
                     if subject == .checkIns {
                         CheckInInsights(
                             report: CheckInReport(

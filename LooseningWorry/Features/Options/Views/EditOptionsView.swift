@@ -23,7 +23,7 @@ struct EditOptionsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.section) {
                 if tabs.count > 1 {
                     Picker(selection: kindSelection) {
                         ForEach(tabs, id: \.self) { kind in

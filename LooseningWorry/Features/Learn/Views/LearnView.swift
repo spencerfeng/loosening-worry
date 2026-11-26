@@ -11,7 +11,7 @@ struct LearnView: View {
     var body: some View {
         let catalog = LessonCatalog.bundled
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.section) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(LocalizedStringResource("learn.title", defaultValue: "Learn"))
                         .font(.theme(.title))
@@ -42,7 +42,7 @@ private struct StageSection: View {
     let openLesson: (Lesson) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.theme(.title3))
@@ -54,7 +54,6 @@ private struct StageSection: View {
                         .foregroundStyle(.theme(.textTertiary))
                 }
             }
-            .padding(.top, 4)
             VStack(spacing: 0) {
                 ForEach(stage.rows, id: \.lesson.day) { row in
                     LessonRow(row: row) { openLesson(row.lesson) }
