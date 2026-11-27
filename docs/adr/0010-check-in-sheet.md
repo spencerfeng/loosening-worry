@@ -43,13 +43,10 @@ A check-in should take a few seconds, and a list that grows without limit can't 
 
 ## Departures from the design
 
-- The sheet is the page's `background`, `#F7F6F3` / `#141413`, a shade off the design's `#FBFAF8` / `#1C1C1B`, and
-  the chips, close button and Not now take `surfaceSunken`, a shade off the design's `#ECEAE6` / `#383734`. Two roles
-  for one sheet aren't worth it, as ADR 0008 found for Home's tool tile.
-- The tool rows use the app's lines for each tool, as the logger and Nice catch do; the design now shows the same.
-- Home's level buttons take `surfaceSunken`, a shade off the design's `#EFEDE8` / `#2C2B29`, as Home's tool tiles do.
-- On Home's card, the title is `headline` (17pt) and the level names `footnote` (13pt), one point over the design's 16
-  and 12, which the type scale doesn't have.
+Where the app first differed from the canvas, the canvas was brought in line with it: the sheet's `background` and
+`surfaceSunken` gray, the app's lines for each tool, and on Home's card the `surfaceSunken` buttons, the 17pt title and
+the 13pt level names. One difference remains:
+
 - The card's time follows the phone's format, so "1:40 PM" in US English where the design writes "1:40 pm".
 
 ## Consequences
