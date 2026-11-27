@@ -1,413 +1,387 @@
 import SwiftData
 import SwiftUI
 
-/// A check-in in three steps, how it feels overall, the words for it and what's having the biggest impact, then a
-/// finish screen with something to try.
+/// A check-in on one sheet over Home: how it feels, then any words for it and the areas it's about, then Done. The same
+/// sheet then says it's checked in and, after an unpleasant one, offers two tools and a way into the logger.
+///
+/// Each change of size goes in order: what's leaving fades, the sheet resizes, then what's new fades in, rising into
+/// place. Picking a level grows the sheet for the words and areas; Done fades the questions, fits the sheet to "Checked
+/// in", then shows it.
 struct CheckInView: View {
+    /// Where the sheet is in the move from the questions to "Checked in".
+    private enum Phase {
+        case asking, leaving, resizing, checkedIn
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model = CheckInViewModel()
-    /// Whether the Edit screen for contexts is showing, opened from step 3.
-    @State private var isEditingContexts = false
-    /// Closes the check-in and opens the logger, from the finish screen's link.
+    @State private var runningTool: QuickTool?
+    @State private var phase = Phase.asking
+    /// Whether the sheet has grown to make room for the words and areas.
+    @State private var isExpanded = false
+    /// Whether the words and areas show, once the sheet has grown.
+    @State private var showsDetails = false
+    /// Heights measured to size the sheet: the question and levels, the words and areas and "Checked in" (both
+    /// measured out of sight, so the sheet can resize before they show), and the Done bar.
+    @State private var questionHeight: CGFloat = 0
+    @State private var detailsHeight: CGFloat = 0
+    @State private var checkedInHeight: CGFloat = 0
+    @State private var doneBarHeight: CGFloat = 0
+    /// The size the sheet shows. A drag to any other size springs back, as the sheet only ever fits its content.
+    @State private var selectedDetent = PresentationDetent.medium
+    /// The steps of a resize under way, cancelled if the sheet closes before they finish.
+    @State private var sequence: Task<Void, Never>?
+    /// Closes the check-in and opens the logger, from the link under the tools.
     let logLoop: () -> Void
 
     var body: some View {
-        // Swapped in without a transition, like Nice catch after the logger.
-        if let suggestion = model.suggestion {
-            CheckInFinishedView(model: model, suggestion: suggestion, logLoop: logLoop) { dismiss() }
-        } else {
-            steps
-        }
-    }
-
-    private var steps: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    Group {
-                        switch model.step {
-                        case .contexts:
-                            ContextsQuestion(model: model, save: saveOwnContext) { isEditingContexts = true }
-                                .transition(stepTransition)
-                        case .feelings:
-                            FeelingsQuestion(model: model)
-                                .transition(stepTransition)
-                        default:
-                            PleasantnessQuestion(model: model)
-                                .transition(stepTransition)
+        ScrollView {
+            Group {
+                switch phase {
+                case .asking, .leaving:
+                    VStack(spacing: Self.gap) {
+                        Question(model: model, pick: pick)
+                            .onGeometryChange(for: CGFloat.self, of: \.size.height) { questionHeight = $0 }
+                        if showsDetails {
+                            Details(model: model, words: model.words)
+                                .transition(Self.arrival)
                         }
                     }
-                    .padding(20)
+                    .opacity(phase == .leaving ? 0 : 1)
+                case .resizing:
+                    Color.clear.frame(height: 0)
+                case .checkedIn:
+                    if let suggestion = model.suggestion {
+                        checkedIn(suggestion)
+                            .transition(Self.arrival)
+                    }
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .keepsAboveKeyboard(
-                    ContextsQuestion.addOwnFieldID,
-                    isShowing: model.ownDraft.isOpen,
-                    in: proxy,
-                    animation: stepAnimation,
-                )
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                StepProgressBar(steps: stepProgress)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 14)
-                    .background(.theme(.background))
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+            .padding(.horizontal, 20)
+            .padding(.top, Self.topPadding)
+            .padding(.bottom, Self.bottomPadding)
+        }
+        // Only scrolls when the content can't fit, as at the largest text sizes.
+        .scrollBounceBehavior(.basedOnSize)
+        .background(alignment: .top) { measured }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Pinned to the sheet's bottom, so it stays put while the sheet grows.
+            if phase == .asking || phase == .leaving {
                 PrimaryActionBar(
-                    title: model.step == .contexts
-                        ? LocalizedStringResource("checkIn.done", defaultValue: "Done")
-                        : LocalizedStringResource("checkIn.next", defaultValue: "Next"),
+                    title: LocalizedStringResource("checkIn.done", defaultValue: "Done"),
                     failure: model.saveFailed ? Self.saveFailedMessage : nil,
-                    isEnabled: model.pleasantness != nil,
-                    action: goOn,
+                    isEnabled: model.canFinish,
+                    style: .standard,
+                    action: finish,
                 )
+                .opacity(phase == .leaving ? 0 : 1)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { doneBarHeight = $0 }
             }
-            .background(.theme(.background))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if model.step != .pleasantness {
-                        Button {
-                            withAnimation(stepAnimation) { model.back() }
-                        } label: {
-                            Label {
-                                Text(LocalizedStringResource("checkIn.back", defaultValue: "Back"))
-                            } icon: {
-                                Image(systemName: "chevron.backward")
-                            }
-                        }
-                    } else {
-                        Button(role: .close) { dismiss() }
-                    }
-                }
-                ToolbarItem(placement: .principal) {
-                    FlowHeader(
-                        title: LocalizedStringResource("checkIn.title", defaultValue: "Check-in"),
-                        detail: "Step \(stepNumber) of \(stepProgress.count)",
-                    )
-                }
+        }
+        .overlay(alignment: .topTrailing) {
+            Button(role: .close) { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.theme(.textSecondary))
+                    .frame(width: 36, height: 36)
+                    .background(.theme(.surfaceSunken), in: .circle)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.circle)
             }
-            .sensoryFeedback(.selection, trigger: model.pleasantness)
-            .sensoryFeedback(.selection, trigger: model.feelings)
-            .sensoryFeedback(.selection, trigger: model.contexts.map(\.id))
-            .navigationDestination(isPresented: $isEditingContexts) {
-                // A context added there comes back picked, like one added on the step.
-                EditOptionsView(kind: .context) { model.pick($0) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(LocalizedStringResource("checkIn.close", defaultValue: "Close")))
+            .padding(.top, 8)
+            .padding(.trailing, 12)
+        }
+        .background(.theme(.background))
+        // Every size is offered, so moving between them animates.
+        .presentationDetents(detents, selection: $selectedDetent)
+        .presentationDragIndicator(.visible)
+        .onChange(of: detent, initial: true) { selectedDetent = detent }
+        .onChange(of: selectedDetent) {
+            if selectedDetent != detent {
+                withAnimation(Self.resize) { selectedDetent = detent }
             }
+        }
+        .onDisappear { sequence?.cancel() }
+        .sensoryFeedback(.selection, trigger: model.pleasantness)
+        .sensoryFeedback(.selection, trigger: model.feelings)
+        .sensoryFeedback(.selection, trigger: model.areas)
+        .sensoryFeedback(.success, trigger: model.suggestion != nil) { _, isDone in isDone }
+        .fullScreenCover(item: $runningTool) { tool in
+            ToolRunView(tool: tool, sessions: SessionStore(context: modelContext))
         }
     }
 
-    /// Where each of the three steps stands, for the progress bar and the header.
-    private var stepProgress: [StepProgress] {
-        switch model.step {
-        case .feelings: [.answered, .current, .upcoming]
-        case .contexts: [.answered, .answered, .current]
-        default: [.current, .upcoming, .upcoming]
+    private func checkedIn(_ suggestion: CheckInSuggestion, focusesTitle: Bool = true) -> some View {
+        CheckedIn(
+            model: model,
+            suggestion: suggestion,
+            focusesTitle: focusesTitle,
+            start: { runningTool = $0 },
+            logLoop: logLoop,
+            close: dismiss.callAsFunction,
+        )
+    }
+
+    /// What's still to show, laid out but never seen, so the sheet knows what size to take before it shows.
+    private var measured: some View {
+        ZStack(alignment: .top) {
+            Details(model: model, words: Feeling.words(for: model.pleasantness ?? .unpleasant))
+                .padding(.horizontal, 20)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { detailsHeight = $0 }
+            if let suggestion = model.suggestion {
+                checkedIn(suggestion, focusesTitle: false)
+                    .padding(.horizontal, 20)
+                    .padding(.top, Self.topPadding)
+                    .padding(.bottom, Self.bottomPadding)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { checkedInHeight = $0 }
+            }
         }
+        .hidden()
     }
 
-    /// The step being asked, counting from 1.
-    private var stepNumber: Int {
-        (stepProgress.firstIndex(of: .current) ?? 0) + 1
-    }
-
-    /// Next on steps 1 and 2; on step 3, Done saves. Every failed try is announced, not just the first.
-    private func goOn() {
-        guard model.step == .contexts else {
-            withAnimation(stepAnimation) { model.next() }
+    /// Picks a level. The first pick grows the sheet, then shows the words and areas in the room made.
+    private func pick(_ level: Pleasantness) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { model.choose(level) }
+        guard !isExpanded else { return }
+        guard !reduceMotion else {
+            isExpanded = true
+            showsDetails = true
             return
         }
-        let store = CheckInStore(context: modelContext)
-        model.finish(addingDraftWith: saveOwnContext) { try store.add($0) }
-        if model.saveFailed {
-            AccessibilityNotification.Announcement(String(localized: Self.saveFailedMessage)).post()
+        sequence = Task {
+            withAnimation(Self.resize) {
+                isExpanded = true
+                selectedDetent = .height(expandedHeight)
+            }
+            guard await Self.pause(.milliseconds(300)) else { return }
+            withAnimation(.easeOut(duration: 0.3)) { showsDetails = true }
         }
     }
 
-    /// Saves a context the person added to their list.
-    private func saveOwnContext(_ label: String) throws -> OptionChoice {
-        try OptionStore(context: modelContext).addOwn(label, kind: .context)
+    /// Done saves, then the questions fade, the sheet fits "Checked in", and it shows. A failed try is announced each
+    /// time, not just the first, and the questions stay.
+    private func finish() {
+        // Done fades with the questions but can still be tapped while it does; one save starts one sequence.
+        guard phase == .asking else { return }
+        let store = CheckInStore(context: modelContext)
+        model.finish { try store.add($0) }
+        if model.saveFailed {
+            AccessibilityNotification.Announcement(String(localized: Self.saveFailedMessage)).post()
+            return
+        }
+        guard !reduceMotion else {
+            phase = .checkedIn
+            return
+        }
+        // Set now, not in the task, so a second tap finds the questions already leaving.
+        withAnimation(.easeOut(duration: 0.15)) { phase = .leaving }
+        sequence?.cancel()
+        sequence = Task {
+            guard await Self.pause(.milliseconds(220)) else { return }
+            withAnimation(Self.resize) {
+                phase = .resizing
+                selectedDetent = detent
+            }
+            guard await Self.pause(.milliseconds(300)) else { return }
+            withAnimation(.easeOut(duration: 0.3)) { phase = .checkedIn }
+        }
     }
 
-    private static let saveFailedMessage = LocalizedStringResource(
+    /// Waits `duration`; `false` if the sequence was cancelled meanwhile, as when the sheet closed.
+    private static func pause(_ duration: Duration) async -> Bool {
+        do {
+            try await Task.sleep(for: duration)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// The question and levels with the Done bar.
+    private var compactHeight: CGFloat {
+        Self.topPadding + questionHeight + Self.bottomPadding + doneBarHeight
+    }
+
+    /// Room for the words and areas too.
+    private var expandedHeight: CGFloat {
+        compactHeight + Self.gap + detailsHeight
+    }
+
+    private var detents: Set<PresentationDetent> {
+        // The size showing is always offered, so the sheet is never asked for one it doesn't have.
+        var sizes: Set<PresentationDetent> = [.height(compactHeight), .height(expandedHeight), selectedDetent]
+        if checkedInHeight > 0 {
+            sizes.insert(.height(checkedInHeight))
+        }
+        return sizes
+    }
+
+    private var detent: PresentationDetent {
+        switch phase {
+        case .asking, .leaving: .height(isExpanded ? expandedHeight : compactHeight)
+        // Until "Checked in" is measured, the sheet keeps its size.
+        case .resizing, .checkedIn: .height(checkedInHeight > 0 ? checkedInHeight : expandedHeight)
+        }
+    }
+
+    /// What's new fades in, rising into place.
+    private static let arrival = AnyTransition.opacity.combined(with: .offset(y: 24))
+    private static let resize = Animation.smooth(duration: 0.35)
+    private static let gap: CGFloat = 18
+    private static let topPadding: CGFloat = 28
+    private static let bottomPadding: CGFloat = 12
+
+    fileprivate static let saveFailedMessage = LocalizedStringResource(
         "checkIn.save.failed",
         defaultValue: "Couldn't save this check-in. Please try again.",
     )
-
-    private var stepAnimation: Animation? {
-        reduceMotion ? nil : .easeOut(duration: 0.28)
-    }
-
-    /// A step comes in from the side it lies on: a later one from the trailing edge, an earlier one, after Back,
-    /// from the leading edge. The step it replaces fades.
-    private var stepTransition: AnyTransition {
-        reduceMotion ? .opacity : .asymmetric(
-            insertion: .move(edge: model.direction == .back ? .leading : .trailing).combined(with: .opacity),
-            removal: .opacity,
-        )
-    }
 }
 
-/// A step's question and hint, with an Edit link beside the question when the step's options can be edited. VoiceOver
-/// moves to the question when the step appears.
-private struct QuestionHeading: View {
-    @AccessibilityFocusState private var isFocused: Bool
-
-    let question: LocalizedStringResource
-    let hint: LocalizedStringResource
-    /// Opens the step's Edit screen, with what VoiceOver calls the link.
-    var edit: (label: LocalizedStringResource, action: () -> Void)?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(question)
-                    .font(.theme(.title))
-                    .foregroundStyle(.theme(.textPrimary))
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($isFocused)
-                if let edit {
-                    Spacer(minLength: 0)
-                    EditLink(label: edit.label, action: edit.action)
-                }
-            }
-            Text(hint)
-                .font(.theme(.body))
-                .foregroundStyle(.theme(.textSecondary))
-        }
-        .onAppear { isFocused = true }
-    }
-}
-
-/// Step 1: the seven steps from very unpleasant to very pleasant, one to choose.
-private struct PleasantnessQuestion: View {
+/// How it feels: the question over the five levels.
+private struct Question: View {
     let model: CheckInViewModel
+    let pick: (Pleasantness) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            QuestionHeading(
-                question: LocalizedStringResource(
-                    "checkIn.pleasantness.question",
-                    defaultValue: "How are you feeling right now?",
-                ),
-                hint: LocalizedStringResource(
-                    "checkIn.pleasantness.hint",
-                    defaultValue: "Overall, from unpleasant to pleasant.",
-                ),
-            )
-            VStack(spacing: 2) {
-                ForEach(Pleasantness.allCases, id: \.self) { pleasantness in
-                    PleasantnessRow(pleasantness: pleasantness, isChosen: model.pleasantness == pleasantness) {
-                        model.choose(pleasantness)
+        VStack(spacing: 18) {
+            Text(LocalizedStringResource("checkIn.question", defaultValue: "How are you feeling right now?"))
+                .font(.theme(.title2))
+                .foregroundStyle(.theme(.textPrimary))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+                .accessibilityAddTraits(.isHeader)
+            LevelPicker(selection: model.pleasantness, choose: pick)
+        }
+    }
+}
+
+/// The words for the level picked and the areas, both optional.
+private struct Details: View {
+    let model: CheckInViewModel
+    let words: [Feeling]
+
+    var body: some View {
+        VStack(spacing: 18) {
+            ChipGroup(title: LocalizedStringResource("checkIn.words.title", defaultValue: "Any words for it?")) {
+                ForEach(words, id: \.self) { feeling in
+                    SelectableChip(feeling.label, isSelected: model.feelings.contains(feeling)) {
+                        model.toggle(feeling)
                     }
                 }
             }
-            .padding(6)
-            .cardSurface(cornerRadius: 22)
-        }
-    }
-}
-
-private struct PleasantnessRow: View {
-    let pleasantness: Pleasantness
-    let isChosen: Bool
-    let choose: () -> Void
-
-    var body: some View {
-        Button(action: choose) {
-            HStack(spacing: 8) {
-                PleasantnessMark(pleasantness: pleasantness)
-                    .frame(width: 40)
-                Text(pleasantness.label)
-                    .font(.theme(.headline))
-                    .foregroundStyle(.theme(.textPrimary))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 12, weight: .heavy))
-                    .foregroundStyle(.theme(.textOnAccent))
-                    .frame(width: 24, height: 24)
-                    .background(.theme(.accent), in: .circle)
-                    .opacity(isChosen ? 1 : 0)
-                    .accessibilityHidden(true)
-            }
-            .padding(.leading, 4)
-            .padding(.trailing, 12)
-            .frame(minHeight: 52)
-            // The current row in a list (ADR 0004).
-            .background(isChosen ? .theme(.accentWash) : .clear, in: .rect(cornerRadius: 16))
-            .overlay {
-                if isChosen {
-                    RoundedRectangle(cornerRadius: 16).strokeBorder(.theme(.accentBorder), lineWidth: 1.5)
+            ChipGroup(title: LocalizedStringResource("checkIn.areas.title", defaultValue: "What's it about?")) {
+                ForEach(CheckInArea.allCases, id: \.self) { area in
+                    SelectableChip(area.label, isSelected: model.areas.contains(area)) {
+                        model.toggle(area)
+                    }
                 }
             }
-            .contentShape(.rect(cornerRadius: 16))
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }
 
-/// A dot that grows toward each end of the scale: violet for unpleasant, amber for pleasant, so the two sides
-/// differ in lightness as well as hue.
-private struct PleasantnessMark: View {
-    let pleasantness: Pleasantness
+/// The five levels in a row, awful to great, one to pick.
+private struct LevelPicker: View {
+    let selection: Pleasantness?
+    let choose: (Pleasantness) -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(Pleasantness.allCases, id: \.self) { level in
+                let isChosen = selection == level
+                Button { choose(level) } label: {
+                    VStack(spacing: 6) {
+                        LevelMark(level: level)
+                            .scaleEffect(isChosen ? 1.15 : 1)
+                            .frame(height: 28)
+                        Text(level.label)
+                            .font(.theme(.subheadline))
+                            .fontWeight(isChosen ? .heavy : .semibold)
+                            .foregroundStyle(isChosen ? .theme(.textPrimary) : .theme(.textSecondary))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 78)
+                    .background(isChosen ? .theme(.accentWash) : .theme(.surface), in: .rect(cornerRadius: 18))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18)
+                            .strokeBorder(isChosen ? .theme(.accent) : .theme(.borderSubtle), lineWidth: 2)
+                    }
+                    .contentShape(.rect(cornerRadius: 18))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isChosen ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// A dot that grows toward each end: mauve below okay, gray at it, ochre above.
+private struct LevelMark: View {
+    let level: Pleasantness
 
     var body: some View {
         Circle()
             .fill(.theme(color))
-            .opacity(opacity)
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
 
     private var size: CGFloat {
-        switch pleasantness {
-        case .veryUnpleasant, .veryPleasant: 22
-        case .unpleasant, .pleasant: 18
-        case .slightlyUnpleasant, .slightlyPleasant: 14
-        case .neutral: 10
+        switch level {
+        case .veryUnpleasant, .veryPleasant: 24
+        case .unpleasant, .pleasant: 17
+        case .neutral: 11
         }
     }
 
     private var color: Theme.ColorRole {
-        switch pleasantness.side {
-        case .unpleasant: .violetStrong
-        case .neutral: .textTertiary
-        case .pleasant: .amberStrong
-        }
-    }
-
-    private var opacity: Double {
-        switch pleasantness {
-        case .slightlyUnpleasant, .slightlyPleasant: 0.55
-        case .unpleasant, .pleasant: 0.8
-        case .veryUnpleasant, .neutral, .veryPleasant: 1
+        switch level {
+        case .veryUnpleasant: .levelAwfulFill
+        case .unpleasant: .levelBadFill
+        case .neutral: .levelOkayFill
+        case .pleasant: .levelGoodFill
+        case .veryPleasant: .levelGreatFill
         }
     }
 }
 
-/// Step 2: the words, those that fit step 1 first and the rest behind More, any number to pick.
-private struct FeelingsQuestion: View {
-    let model: CheckInViewModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// An optional question's title over its chips, centered.
+private struct ChipGroup<Chips: View>: View {
+    let title: LocalizedStringResource
+    @ViewBuilder let chips: Chips
 
     var body: some View {
-        let grouped = model.groupedFeelings
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                if let pleasantness = model.pleasantness {
-                    HStack(spacing: 8) {
-                        PleasantnessMark(pleasantness: pleasantness)
-                            .scaleEffect(0.65)
-                            .frame(width: 14, height: 14)
-                        Text(pleasantness.label)
-                            .font(.theme(.footnote))
-                            .fontWeight(.bold)
-                            .foregroundStyle(.theme(.textSecondary))
-                    }
-                    .padding(.vertical, 6)
-                    .padding(.leading, 8)
-                    .padding(.trailing, 12)
-                    .background(.theme(.surfaceSunken), in: .capsule)
-                }
-                QuestionHeading(
-                    question: LocalizedStringResource(
-                        "checkIn.feelings.question",
-                        defaultValue: "What best describes this feeling?",
-                    ),
-                    hint: LocalizedStringResource(
-                        "checkIn.feelings.hint",
-                        defaultValue: "Optional. Tap Next if no word fits.",
-                    ),
-                )
+        VStack(spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(title)
+                    .font(.theme(.headline))
+                    .foregroundStyle(.theme(.textPrimary))
+                    .accessibilityAddTraits(.isHeader)
+                Text(LocalizedStringResource("checkIn.optional", defaultValue: "Optional"))
+                    .font(.theme(.subheadline))
+                    .fontWeight(.regular)
+                    .foregroundStyle(.theme(.textTertiary))
             }
-            if model.showsMoreFeelings {
-                chips(grouped.first)
-                SectionLabel(LocalizedStringResource("checkIn.feelings.more", defaultValue: "More"))
-                    .padding(.top, 6)
-                chips(grouped.more)
-            } else {
-                chips(grouped.first) {
-                    MoreChip {
-                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.28)) { model.showMoreFeelings() }
-                    }
-                }
+            FlowLayout(spacing: 8, alignment: .center) {
+                chips
             }
         }
-    }
-
-    private func chips(_ feelings: [Feeling], @ViewBuilder after: () -> some View = { EmptyView() }) -> some View {
-        FlowLayout(spacing: 8) {
-            ForEach(feelings, id: \.self) { feeling in
-                SelectableChip(feeling.label, isSelected: model.feelings.contains(feeling)) {
-                    model.toggle(feeling)
-                }
-            }
-            after()
-        }
-    }
-}
-
-/// Step 3: what's having the biggest impact, any number to pick, with the person's own contexts added in place or on
-/// the Edit screen.
-private struct ContextsQuestion: View {
-    /// Scroll target for the add-your-own field, so the check-in can keep it above the keyboard.
-    static let addOwnFieldID = "ContextsQuestion.addOwnField"
-
-    @Bindable var model: CheckInViewModel
-    /// Saves a context the person added to their list.
-    let save: (String) throws -> OptionChoice
-    let edit: () -> Void
-    @Query private var savedOptions: [LoopOption]
-
-    var body: some View {
-        let choices = OptionList.choices(for: .context, saved: savedOptions)
-        let copy = OptionKind.context.copy
-        VStack(alignment: .leading, spacing: 16) {
-            QuestionHeading(question: copy.question, hint: copy.hint, edit: (copy.editLabel, edit))
-            FlowLayout(spacing: 8) {
-                ForEach(model.contextChips, id: \.id) { choice in
-                    SelectableChip(verbatim: choice.label, isSelected: model.isPicked(choice)) {
-                        model.toggle(choice)
-                    }
-                }
-                AddOwnChip(isOpen: model.ownDraft.isOpen) { model.ownDraft.toggle() }
-            }
-            if model.ownDraft.isOpen {
-                AddOwnField(step: .context, draft: $model.ownDraft.text, canAdd: model.ownDraft.canAdd) {
-                    model.addOwn(save: save)
-                }
-                .id(Self.addOwnFieldID)
-            }
-            if let label = model.ownDraft.unsavedLabel {
-                Text(Self.unsavedNote(label))
-                    .font(.theme(.caption))
-                    .foregroundStyle(.theme(.textSecondary))
-            }
-        }
-        .onChange(of: choices.map(\.id), initial: true) { model.showContextChoices(choices) }
-        .onChange(of: model.ownDraft.unsavedLabel) { _, label in
-            if let label {
-                AccessibilityNotification.Announcement(String(localized: Self.unsavedNote(label))).post()
-            }
-        }
-    }
-
-    /// Shown, as in the logger, when an added context was picked but couldn't be saved to the person's list.
-    private static func unsavedNote(_ label: String) -> LocalizedStringResource {
-        LocalizedStringResource(
-            "checkIn.context.notSaved",
-            defaultValue: "Couldn't save \"\(label)\" to your list, but it's in this check-in.",
-        )
     }
 }
 
 #if DEBUG
     #Preview {
-        CheckInView {}
+        Color.clear
+            .sheet(isPresented: .constant(true)) {
+                CheckInView {}
+            }
             .modelContainer(AppModelContainer.preview)
     }
 #endif

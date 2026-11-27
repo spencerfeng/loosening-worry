@@ -3,66 +3,36 @@ import Foundation
 import Testing
 
 struct FeelingTests {
+    /// Six a level, so the sheet doesn't scroll at standard text sizes, chosen so each tool can be suggested: worry
+    /// words lead to Get curious, Lonely, Ashamed, Sad and Guilty to Be kind, Angry and Frustrated to Note it, Drained
+    /// to Breathe.
+    @Test(arguments: [
+        (Pleasantness.veryUnpleasant, ["Anxious", "Overwhelmed", "Hopeless", "Lonely", "Ashamed", "Angry"]),
+        (.unpleasant, ["Worried", "Stressed", "Frustrated", "Drained", "Sad", "Guilty"]),
+        (.neutral, ["Calm", "Content", "Indifferent", "Drained", "Peaceful", "Relieved"]),
+        (.pleasant, ["Content", "Calm", "Relieved", "Hopeful", "Grateful", "Peaceful"]),
+        (.veryPleasant, ["Happy", "Joyful", "Grateful", "Proud", "Excited", "Confident"]),
+    ])
+    func `each level offers its own six words`(pleasantness: Pleasantness, words: [String]) {
+        #expect(Feeling.words(for: pleasantness).map { String(localized: $0.label) } == words)
+    }
+
+    @Test
+    func `every word is offered on some level`() {
+        let offered = Set(Pleasantness.allCases.flatMap(Feeling.words(for:)))
+
+        #expect(offered == Set(Feeling.allCases))
+    }
+
     /// A check-in stores these ids, so none may change once released.
     @Test
-    func `the check-in offers 38 fixed words with stable ids`() {
+    func `each word has a stable id`() {
         #expect(Feeling.allCases.map(\.rawValue) == [
-            "feeling.amazed", "feeling.amused", "feeling.angry", "feeling.annoyed", "feeling.anxious",
-            "feeling.ashamed", "feeling.brave", "feeling.calm", "feeling.confident", "feeling.content",
-            "feeling.disappointed", "feeling.discouraged", "feeling.disgusted", "feeling.drained",
-            "feeling.embarrassed", "feeling.excited", "feeling.frustrated", "feeling.grateful", "feeling.guilty",
-            "feeling.happy", "feeling.hopeful", "feeling.hopeless", "feeling.indifferent", "feeling.irritated",
-            "feeling.jealous", "feeling.joyful", "feeling.lonely", "feeling.overwhelmed", "feeling.passionate",
-            "feeling.peaceful", "feeling.proud", "feeling.relieved", "feeling.sad", "feeling.satisfied",
-            "feeling.scared", "feeling.stressed", "feeling.surprised", "feeling.worried",
+            "feeling.angry", "feeling.anxious", "feeling.ashamed", "feeling.calm", "feeling.confident",
+            "feeling.content", "feeling.drained", "feeling.excited", "feeling.frustrated", "feeling.grateful",
+            "feeling.guilty", "feeling.happy", "feeling.hopeful", "feeling.hopeless", "feeling.indifferent",
+            "feeling.joyful", "feeling.lonely", "feeling.overwhelmed", "feeling.peaceful", "feeling.proud",
+            "feeling.relieved", "feeling.sad", "feeling.stressed", "feeling.worried",
         ])
-    }
-
-    @Test
-    func `each word shows its own label`() {
-        #expect(Feeling.allCases.map { String(localized: $0.label) } == [
-            "Amazed", "Amused", "Angry", "Annoyed", "Anxious", "Ashamed", "Brave", "Calm", "Confident", "Content",
-            "Disappointed", "Discouraged", "Disgusted", "Drained", "Embarrassed", "Excited", "Frustrated", "Grateful",
-            "Guilty", "Happy", "Hopeful", "Hopeless", "Indifferent", "Irritated", "Jealous", "Joyful", "Lonely",
-            "Overwhelmed", "Passionate", "Peaceful", "Proud", "Relieved", "Sad", "Satisfied", "Scared", "Stressed",
-            "Surprised", "Worried",
-        ])
-    }
-
-    /// The order the Apple Watch's State of Mind log shows after very unpleasant.
-    @Test
-    func `very unpleasant puts every pleasant word, and indifferent, under More`() {
-        #expect(Feeling.grouped(for: .veryUnpleasant).more.map { String(localized: $0.label) } == [
-            "Amazed", "Amused", "Brave", "Calm", "Confident", "Content", "Excited", "Grateful", "Happy", "Hopeful",
-            "Indifferent", "Joyful", "Passionate", "Peaceful", "Proud", "Relieved", "Satisfied",
-        ])
-    }
-
-    private static let unpleasantWords = [
-        "Angry", "Annoyed", "Anxious", "Ashamed", "Disappointed", "Discouraged", "Disgusted", "Drained", "Embarrassed",
-        "Frustrated", "Guilty", "Hopeless", "Irritated", "Jealous", "Lonely", "Overwhelmed", "Sad", "Scared",
-        "Stressed", "Surprised", "Worried",
-    ]
-    private static let pleasantWords = [
-        "Amazed", "Amused", "Brave", "Calm", "Confident", "Content", "Excited", "Grateful", "Happy", "Hopeful",
-        "Joyful", "Passionate", "Peaceful", "Proud", "Relieved", "Satisfied", "Surprised",
-    ]
-
-    /// Indifferent sits next to slightly unpleasant, so that step offers it too; the pleasant steps keep it under More.
-    @Test(arguments: [
-        (Pleasantness.veryUnpleasant, unpleasantWords),
-        (.unpleasant, unpleasantWords),
-        (.slightlyUnpleasant, (unpleasantWords + ["Indifferent"]).sorted()),
-        (.neutral, ["Calm", "Content", "Drained", "Indifferent", "Peaceful"]),
-        (.slightlyPleasant, pleasantWords),
-        (.pleasant, pleasantWords),
-        (.veryPleasant, pleasantWords),
-    ])
-    func `each step lists the words that fit it first`(pleasantness: Pleasantness, first: [String]) {
-        let words = Feeling.grouped(for: pleasantness)
-
-        #expect(words.first.map { String(localized: $0.label) } == first)
-        #expect(Set(words.first + words.more) == Set(Feeling.allCases))
-        #expect(words.first.count + words.more.count == Feeling.allCases.count)
     }
 }

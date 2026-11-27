@@ -26,7 +26,8 @@ The other pages had drifted to their own gaps, from 18 to 24, for the same job.
 - `heading`, 8: between a section's heading and its first card, and between a card and a note about it.
 
 It applies to every page built as a list of sections: Home, Learn, Insights and a trigger's page, Edit options, the
-logger and its "Nothing yet" step, Nice catch, the check-in's finish and the tool finish screen.
+logger and its "Nothing yet" step, Nice catch and the tool finish screen. The check-in's finish was one until it moved
+into the check-in sheet (ADR 0010).
 
 It does not apply to:
 
@@ -34,7 +35,8 @@ It does not apply to:
 - a question step, in the logger or the check-in, where the question and its choices are one unit;
 - full-screen compositions, built around one drawing or animation: a tool's run, onboarding, the lock screen and the
   lesson reader;
-- Settings, which is a system list with the system's spacing.
+- Settings, which is a system list with the system's spacing;
+- the check-in sheet, a compact sheet sized to its content, which keeps the design's tighter gaps (ADR 0010).
 
 ## Consequences
 

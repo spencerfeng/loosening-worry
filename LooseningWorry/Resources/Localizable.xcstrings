@@ -7,79 +7,145 @@
     "All done" : {
 
     },
-    "checkIn.back" : {
+    "area.family" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Back"
+            "value" : "Family"
           }
         }
       }
     },
-    "checkIn.context.addLabel" : {
+    "area.friends" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Add a context"
+            "value" : "Friends"
           }
         }
       }
     },
-    "checkIn.context.addPlaceholder" : {
+    "area.health" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "e.g. Moving house"
+            "value" : "Health"
           }
         }
       }
     },
-    "checkIn.context.edit" : {
+    "area.money" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Edit your contexts"
+            "value" : "Money"
           }
         }
       }
     },
-    "checkIn.context.hint" : {
+    "area.news" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Optional. Tap Done if none fits."
+            "value" : "News"
           }
         }
       }
     },
-    "checkIn.context.notSaved" : {
+    "area.partner" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Couldn't save \"%@\" to your list, but it's in this check-in."
+            "value" : "Partner"
           }
         }
       }
     },
-    "checkIn.context.question" : {
+    "area.sleep" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "What's having the biggest impact on you?"
+            "value" : "Sleep"
+          }
+        }
+      }
+    },
+    "area.work" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Work"
+          }
+        }
+      }
+    },
+    "checkIn.areas.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What's it about?"
+          }
+        }
+      }
+    },
+    "checkIn.checkedIn.neutral" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noted. Checking in when things are just okay helps you see the pattern too."
+          }
+        }
+      }
+    },
+    "checkIn.checkedIn.pleasant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noted. It helps to notice the good moments as well."
+          }
+        }
+      }
+    },
+    "checkIn.checkedIn.unpleasant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Thanks for noticing. If you want, try one of these for a minute."
+          }
+        }
+      }
+    },
+    "checkIn.close" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close"
           }
         }
       }
@@ -91,72 +157,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Done"
-          }
-        }
-      }
-    },
-    "checkIn.done.neutral" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Noticing how you are, whatever it is, is the practice."
-          }
-        }
-      }
-    },
-    "checkIn.done.pleasant" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Noticing a good moment counts too. Your brain learns from what feels good."
-          }
-        }
-      }
-    },
-    "checkIn.done.unpleasant" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Thanks for naming it. That alone gives you a little space from it."
-          }
-        }
-      }
-    },
-    "checkIn.feelings.hint" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Optional. Tap Next if no word fits."
-          }
-        }
-      }
-    },
-    "checkIn.feelings.more" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "More"
-          }
-        }
-      }
-    },
-    "checkIn.feelings.question" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "What best describes this feeling?"
           }
         }
       }
@@ -183,13 +183,13 @@
         }
       }
     },
-    "checkIn.finished.orTry" : {
+    "checkIn.finished.notNow" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Or try"
+            "value" : "Not now"
           }
         }
       }
@@ -205,40 +205,18 @@
         }
       }
     },
-    "checkIn.finished.tryATool" : {
+    "checkIn.optional" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Try a tool"
+            "value" : "Optional"
           }
         }
       }
     },
-    "checkIn.next" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Next"
-          }
-        }
-      }
-    },
-    "checkIn.pleasantness.hint" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Overall, from unpleasant to pleasant."
-          }
-        }
-      }
-    },
-    "checkIn.pleasantness.question" : {
+    "checkIn.question" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -260,13 +238,68 @@
         }
       }
     },
-    "checkIn.title" : {
+    "checkIn.summary.awful" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Check-in"
+            "value" : "Feeling awful"
+          }
+        }
+      }
+    },
+    "checkIn.summary.bad" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Feeling bad"
+          }
+        }
+      }
+    },
+    "checkIn.summary.good" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Feeling good"
+          }
+        }
+      }
+    },
+    "checkIn.summary.great" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Feeling great"
+          }
+        }
+      }
+    },
+    "checkIn.summary.okay" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Feeling okay"
+          }
+        }
+      }
+    },
+    "checkIn.words.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Any words for it?"
           }
         }
       }
@@ -438,17 +471,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Removed options stop showing in the logger. Past loops keep them, and you can restore them any time or delete your own for good. To fix a typo, remove the option and add it again."
-          }
-        }
-      }
-    },
-    "edit.footnote.contexts" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Removed contexts stop showing in check-ins. Past check-ins keep them, and you can restore them any time or delete your own for good. To fix a typo, remove the context and add it again."
           }
         }
       }
@@ -651,39 +673,6 @@
         }
       }
     },
-    "edit.title.contexts" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Your contexts"
-          }
-        }
-      }
-    },
-    "feeling.amazed" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Amazed"
-          }
-        }
-      }
-    },
-    "feeling.amused" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Amused"
-          }
-        }
-      }
-    },
     "feeling.angry" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -691,17 +680,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Angry"
-          }
-        }
-      }
-    },
-    "feeling.annoyed" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Annoyed"
           }
         }
       }
@@ -724,17 +702,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Ashamed"
-          }
-        }
-      }
-    },
-    "feeling.brave" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Brave"
           }
         }
       }
@@ -772,39 +739,6 @@
         }
       }
     },
-    "feeling.disappointed" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Disappointed"
-          }
-        }
-      }
-    },
-    "feeling.discouraged" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Discouraged"
-          }
-        }
-      }
-    },
-    "feeling.disgusted" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Disgusted"
-          }
-        }
-      }
-    },
     "feeling.drained" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -812,17 +746,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Drained"
-          }
-        }
-      }
-    },
-    "feeling.embarrassed" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Embarrassed"
           }
         }
       }
@@ -915,28 +838,6 @@
         }
       }
     },
-    "feeling.irritated" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Irritated"
-          }
-        }
-      }
-    },
-    "feeling.jealous" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Jealous"
-          }
-        }
-      }
-    },
     "feeling.joyful" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -966,17 +867,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Overwhelmed"
-          }
-        }
-      }
-    },
-    "feeling.passionate" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Passionate"
           }
         }
       }
@@ -1025,28 +915,6 @@
         }
       }
     },
-    "feeling.satisfied" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Satisfied"
-          }
-        }
-      }
-    },
-    "feeling.scared" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Scared"
-          }
-        }
-      }
-    },
     "feeling.stressed" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1054,17 +922,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Stressed"
-          }
-        }
-      }
-    },
-    "feeling.surprised" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Surprised"
           }
         }
       }
@@ -4044,79 +3901,57 @@
         }
       }
     },
-    "pleasantness.neutral" : {
+    "pleasantness.awful" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Neutral"
+            "value" : "Awful"
           }
         }
       }
     },
-    "pleasantness.pleasant" : {
+    "pleasantness.bad" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Pleasant"
+            "value" : "Bad"
           }
         }
       }
     },
-    "pleasantness.slightlyPleasant" : {
+    "pleasantness.good" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Slightly pleasant"
+            "value" : "Good"
           }
         }
       }
     },
-    "pleasantness.slightlyUnpleasant" : {
+    "pleasantness.great" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Slightly unpleasant"
+            "value" : "Great"
           }
         }
       }
     },
-    "pleasantness.unpleasant" : {
+    "pleasantness.okay" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Unpleasant"
-          }
-        }
-      }
-    },
-    "pleasantness.veryPleasant" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Very pleasant"
-          }
-        }
-      }
-    },
-    "pleasantness.veryUnpleasant" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Very unpleasant"
+            "value" : "Okay"
           }
         }
       }
@@ -4491,204 +4326,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Snacked"
-          }
-        }
-      }
-    },
-    "starter.context.community" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Community"
-          }
-        }
-      }
-    },
-    "starter.context.currentEvents" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Current events"
-          }
-        }
-      }
-    },
-    "starter.context.dating" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Dating"
-          }
-        }
-      }
-    },
-    "starter.context.education" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Education"
-          }
-        }
-      }
-    },
-    "starter.context.family" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Family"
-          }
-        }
-      }
-    },
-    "starter.context.fitness" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Fitness"
-          }
-        }
-      }
-    },
-    "starter.context.friends" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Friends"
-          }
-        }
-      }
-    },
-    "starter.context.health" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Health"
-          }
-        }
-      }
-    },
-    "starter.context.hobbies" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hobbies"
-          }
-        }
-      }
-    },
-    "starter.context.identity" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Identity"
-          }
-        }
-      }
-    },
-    "starter.context.money" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Money"
-          }
-        }
-      }
-    },
-    "starter.context.partner" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Partner"
-          }
-        }
-      }
-    },
-    "starter.context.selfCare" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Self-care"
-          }
-        }
-      }
-    },
-    "starter.context.spirituality" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Spirituality"
-          }
-        }
-      }
-    },
-    "starter.context.tasks" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tasks"
-          }
-        }
-      }
-    },
-    "starter.context.travel" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Travel"
-          }
-        }
-      }
-    },
-    "starter.context.weather" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Weather"
-          }
-        }
-      }
-    },
-    "starter.context.work" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Work"
           }
         }
       }

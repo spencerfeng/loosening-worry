@@ -34,7 +34,7 @@ extension OptionKind {
                 summaryLabel: LocalizedStringResource("log.result.summary", defaultValue: "What it gave you"),
                 optionsTab: LocalizedStringResource("edit.tab.results", defaultValue: "Results"),
             )
-        case .context, .unrecognized:
+        case .unrecognized:
             preconditionFailure("\(self) isn't one of a loop's steps")
         }
     }

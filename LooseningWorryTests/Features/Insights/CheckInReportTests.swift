@@ -23,16 +23,16 @@ struct CheckInReportTests {
     func checkIn(
         _ pleasantness: Pleasantness,
         _ feelings: [Feeling] = [],
-        contexts: [OptionChoice] = [],
+        areas: [CheckInArea] = [],
         at createdAt: Date? = nil,
     ) -> CheckIn {
-        let checkIn = CheckIn(CheckInAnswer(pleasantness: pleasantness, feelings: feelings, contexts: contexts))
+        let checkIn = CheckIn(CheckInAnswer(pleasantness: pleasantness, feelings: feelings, areas: areas))
         checkIn.createdAt = createdAt ?? date(day: 27, hour: 9)
         return checkIn
     }
 
-    func report(_ checkIns: [CheckIn], period: InsightsPeriod = .thisWeek, saved: [LoopOption] = []) -> CheckInReport {
-        CheckInReport(checkIns: checkIns, saved: saved, period: period, now: now, calendar: calendar)
+    func report(_ checkIns: [CheckIn], period: InsightsPeriod = .thisWeek) -> CheckInReport {
+        CheckInReport(checkIns: checkIns, period: period, now: now, calendar: calendar)
     }
 
     @Test
@@ -57,10 +57,10 @@ struct CheckInReportTests {
         #expect(report(four + [checkIn(.pleasant)]).hasEnough)
     }
 
-    /// The three slightly-to-very steps on each side count as that side.
+    /// The two levels on each side of okay count as that side.
     @Test
     func `how the check-ins felt is counted by side`() {
-        let checkIns = [Pleasantness.veryUnpleasant, .slightlyUnpleasant, .unpleasant, .neutral, .slightlyPleasant]
+        let checkIns = [Pleasantness.veryUnpleasant, .unpleasant, .unpleasant, .neutral, .pleasant]
             .map { checkIn($0) }
 
         let felt = report(checkIns).felt
@@ -84,62 +84,40 @@ struct CheckInReportTests {
         #expect(named.map(\.count) == [3, 2, 2, 1, 1])
     }
 
-    static let work = OptionChoice(.contextWork, label: "Work")
-    static let money = OptionChoice(.contextMoney, label: "Money")
-    static let family = OptionChoice(.contextFamily, label: "Family")
-    static let health = OptionChoice(.contextHealth, label: "Health")
-    static let friends = OptionChoice(.contextFriends, label: "Friends")
-
-    /// "Work: 3 of 4 check-ins", out of every unpleasant check-in, those with no context too.
+    /// "Work: 3 of 4 check-ins", out of every unpleasant check-in, those with no area too.
     @Test
-    func `what weighs on you: contexts on unpleasant check-ins, most first, three at most`() {
+    func `what weighs on you: areas on unpleasant check-ins, most first, three at most`() {
         let checkIns = [
-            checkIn(.unpleasant, contexts: [Self.work, Self.money]),
-            checkIn(.veryUnpleasant, contexts: [Self.work, Self.family]),
-            checkIn(.slightlyUnpleasant, contexts: [Self.work, Self.health, Self.money]),
+            checkIn(.unpleasant, areas: [.work, .money]),
+            checkIn(.veryUnpleasant, areas: [.work, .family]),
+            checkIn(.unpleasant, areas: [.work, .health, .money]),
             checkIn(.unpleasant),
-            checkIn(.pleasant, contexts: [Self.friends]),
+            checkIn(.pleasant, areas: [.friends]),
         ]
 
         let weighs = report(checkIns).weighs
 
-        #expect(weighs.map(\.label) == ["Work", "Money", "Family"])
+        #expect(weighs.map(\.area) == [.work, .money, .family])
         #expect(weighs.map(\.share.count) == [3, 2, 1])
         #expect(weighs.allSatisfy { $0.share.total == 4 })
     }
 
-    /// Neutral check-ins neither weigh nor lift, so their contexts count on neither side.
+    /// Neutral check-ins neither weigh nor lift, so their areas count on neither side.
     @Test
-    func `what lifts you: contexts on pleasant check-ins, neutral ones on neither side`() {
+    func `what lifts you: areas on pleasant check-ins, neutral ones on neither side`() {
         let checkIns = [
-            checkIn(.pleasant, contexts: [Self.friends]),
-            checkIn(.veryPleasant, contexts: [Self.friends, Self.health]),
-            checkIn(.neutral, contexts: [Self.work, Self.friends]),
+            checkIn(.pleasant, areas: [.friends]),
+            checkIn(.veryPleasant, areas: [.friends, .health]),
+            checkIn(.neutral, areas: [.work, .friends]),
         ]
 
         let report = report(checkIns)
 
         #expect(report.lifts == [
-            CheckInReport.ContextShare(id: "context.friends", label: "Friends", share: Share(count: 2, total: 2)),
-            CheckInReport.ContextShare(id: "context.health", label: "Health", share: Share(count: 1, total: 2)),
+            CheckInReport.AreaShare(area: .friends, share: Share(count: 2, total: 2)),
+            CheckInReport.AreaShare(area: .health, share: Share(count: 1, total: 2)),
         ])
         #expect(report.weighs.isEmpty)
-    }
-
-    /// Two devices can each save "Moving house"; the check-in shows one chip for both, so Insights counts one context.
-    @Test
-    func `copies of one context count as one`() {
-        let copyA = LoopOption(kind: .context, label: "Moving house")
-        let copyB = LoopOption(kind: .context, label: "Moving house")
-        let checkIns = [
-            checkIn(.unpleasant, contexts: [OptionChoice(copyA)]),
-            checkIn(.unpleasant, contexts: [OptionChoice(copyB)]),
-        ]
-
-        let weighs = report(checkIns, saved: [copyA, copyB]).weighs
-
-        #expect(weighs.map(\.label) == ["Moving house"])
-        #expect(weighs.map(\.share.count) == [2])
     }
 
     /// "check-in" is a plural written by hand in the catalog, so only the catalog can give the singular.
@@ -151,48 +129,13 @@ struct CheckInReportTests {
     }
 
     @Test(arguments: [(1, 1, "1 of 1 check-in"), (3, 7, "3 of 7 check-ins")])
-    func `a context's line counts out of its side's check-ins`(count: Int, total: Int, line: String) {
-        let share = CheckInReport.ContextShare(
-            id: "context.work",
-            label: "Work",
-            share: Share(count: count, total: total),
-        )
+    func `an area's line counts out of its side's check-ins`(count: Int, total: Int, line: String) {
+        let share = CheckInReport.AreaShare(area: .work, share: Share(count: count, total: total))
 
         #expect(String(localized: share.line) == line)
     }
 
-    /// A check-in can hold two copies of one context, picked before sync merged them; it's still one check-in.
-    @Test
-    func `a check-in counts a context once, whichever copies it holds`() {
-        let copyA = LoopOption(kind: .context, label: "Moving house")
-        let copyB = LoopOption(kind: .context, label: "Moving house")
-        let checkIns = [checkIn(.unpleasant, contexts: [OptionChoice(copyA), OptionChoice(copyB)])]
-
-        let weighs = report(checkIns, saved: [copyA, copyB]).weighs
-
-        #expect(weighs.map(\.share.count) == [1])
-        #expect(weighs.map(\.share.total) == [1])
-    }
-
-    /// The Removed list shows hidden copies as one, so Insights counts them as one too.
-    @Test
-    func `removed copies of one context still count as one`() {
-        let copyA = LoopOption(kind: .context, label: "Moving house")
-        let copyB = LoopOption(kind: .context, label: "Moving house")
-        copyA.isHidden = true
-        copyB.isHidden = true
-        let checkIns = [
-            checkIn(.unpleasant, contexts: [OptionChoice(copyA)]),
-            checkIn(.unpleasant, contexts: [OptionChoice(copyB)]),
-        ]
-
-        let weighs = report(checkIns, saved: [copyA, copyB]).weighs
-
-        #expect(weighs.map(\.label) == ["Moving house"])
-        #expect(weighs.map(\.share.count) == [2])
-    }
-
-    /// A check-in from a newer version can hold a step this one doesn't know. Counting it in the total but on no side
+    /// A check-in from a newer version can hold a level this one doesn't know. Counting it in the total but on no side
     /// would leave the bar short and the sides adding up to less than the total, so it's left out.
     @Test
     func `a check-in this version can't place on a side is left out`() {
@@ -206,34 +149,9 @@ struct CheckInReportTests {
     }
 
     @Test
-    func `contexts picked as often are listed alphabetically`() {
-        let checkIns = [checkIn(.pleasant, contexts: [Self.money, Self.family, Self.work])]
+    func `areas picked as often are listed alphabetically`() {
+        let checkIns = [checkIn(.pleasant, areas: [.money, .family, .work])]
 
-        #expect(report(checkIns).lifts.map(\.label) == ["Family", "Money", "Work"])
-    }
-
-    /// A deleted context has no option left, so its past check-ins keep its own id and the text they were picked
-    /// with.
-    @Test
-    func `a deleted context keeps its own row and text`() {
-        let checkIns = [checkIn(.unpleasant, contexts: [OptionChoice(id: "custom.gone", label: "Old flat")])]
-
-        #expect(report(checkIns).weighs == [
-            CheckInReport.ContextShare(id: "custom.gone", label: "Old flat", share: Share(count: 1, total: 1))
-        ])
-    }
-
-    /// Adding a deleted context's text again brings it back under its old id, so its past check-ins count with the
-    /// new ones.
-    @Test
-    func `a context brought back after a delete counts with its past check-ins`() {
-        let back = LoopOption(kind: .context, label: "Moving house")
-        back.optionID = "custom.old"
-        let checkIns = [
-            checkIn(.unpleasant, contexts: [OptionChoice(id: "custom.old", label: "Moving house")]),
-            checkIn(.unpleasant, contexts: [OptionChoice(back)]),
-        ]
-
-        #expect(report(checkIns, saved: [back]).weighs.map(\.share.count) == [2])
+        #expect(report(checkIns).lifts.map(\.area) == [.family, .money, .work])
     }
 }

@@ -47,6 +47,12 @@ struct ThemeColorTests {
         .violetTint: ("EEECF2", "2A2733"),
         .violetOnTint: ("57506F", "B9B1CC"),
         .violetFill: ("7E7596", "9C93B5"),
+        // The check-in's five level dots, awful to great (ADR 0010).
+        .levelAwfulFill: ("57506F", "B9B1CC"),
+        .levelBadFill: ("7E7596", "9C93B5"),
+        .levelOkayFill: ("A3A09A", "8A8680"),
+        .levelGoodFill: ("B08A4E", "CDA86B"),
+        .levelGreatFill: ("8A6A3C", "D6BD8F"),
     ]
 
     @Test

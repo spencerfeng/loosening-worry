@@ -4,26 +4,20 @@ import Testing
 
 struct PleasantnessTests {
     @Test
-    func `the scale runs from very unpleasant to very pleasant in seven steps`() {
-        #expect(Pleasantness.allCases.map { String(localized: $0.label) } == [
-            "Very unpleasant", "Unpleasant", "Slightly unpleasant", "Neutral", "Slightly pleasant", "Pleasant",
-            "Very pleasant",
-        ])
+    func `the sheet offers five levels, awful to great`() {
+        #expect(Pleasantness.allCases.map { String(localized: $0.label) } == ["Awful", "Bad", "Okay", "Good", "Great"])
     }
 
     @Test
-    func `the three steps below neutral are unpleasant, the three above pleasant`() {
-        #expect(Pleasantness.allCases.map(\.side) == [
-            .unpleasant, .unpleasant, .unpleasant, .neutral, .pleasant, .pleasant, .pleasant,
-        ])
+    func `the two levels below okay are unpleasant, the two above pleasant`() {
+        #expect(Pleasantness.allCases.map(\.side) == [.unpleasant, .unpleasant, .neutral, .pleasant, .pleasant])
     }
 
     /// A check-in stores these, so none may change once released.
     @Test
-    func `each step has a stable id`() {
+    func `each level has a stable id`() {
         #expect(Pleasantness.allCases.map(\.rawValue) == [
-            "veryUnpleasant", "unpleasant", "slightlyUnpleasant", "neutral", "slightlyPleasant", "pleasant",
-            "veryPleasant",
+            "veryUnpleasant", "unpleasant", "neutral", "pleasant", "veryPleasant",
         ])
     }
 }

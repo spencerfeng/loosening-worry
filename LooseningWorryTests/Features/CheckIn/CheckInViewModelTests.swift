@@ -1,235 +1,164 @@
 @testable import LooseningWorry
 import Testing
 
+/// The check-in sheet: how it feels, then any words and areas, then Done.
 @MainActor
 struct CheckInViewModelTests {
     @Test
-    func `starts by asking how it feels, and goes on only once a step is chosen`() {
+    func `the words appear, and Done is available, once a level is picked`() {
         let model = CheckInViewModel()
-        #expect(model.step == .pleasantness)
-        #expect(model.pleasantness == nil)
-
-        model.next()
-        #expect(model.step == .pleasantness)
+        #expect(model.words.isEmpty)
+        #expect(!model.canFinish)
 
         model.choose(.unpleasant)
-        model.next()
-        #expect(model.step == .feelings)
-        #expect(model.pleasantness == .unpleasant)
+
+        #expect(model.words == Feeling.words(for: .unpleasant))
+        #expect(model.canFinish)
     }
 
     @Test
-    func `a check-in starts moving forward`() {
-        #expect(CheckInViewModel().direction == .forward)
-    }
-
-    @Test
-    func `going back moves back`() {
-        let model = onWords(.unpleasant)
-
-        model.back()
-
-        #expect(model.direction == .back)
-    }
-
-    @Test
-    func `going back from step 3 moves back`() {
-        let model = onWords(.unpleasant)
-        model.next()
-
-        model.back()
-
-        #expect(model.step == .feelings)
-        #expect(model.direction == .back)
-    }
-
-    @Test
-    func `going on after going back moves forward`() {
-        let model = onWords(.unpleasant)
-        model.back()
-
-        model.next()
-
-        #expect(model.direction == .forward)
-    }
-
-    @Test
-    func `before step 1 is answered there are no words, chips or closing line yet`() {
+    func `words and areas toggle on and off and keep the order they were picked in`() {
         let model = CheckInViewModel()
+        model.choose(.unpleasant)
 
-        #expect(model.groupedFeelings.first.isEmpty)
-        #expect(model.groupedFeelings.more.isEmpty)
-        #expect(model.summary.isEmpty)
-        #expect(model.closingLine == nil)
+        model.toggle(Feeling.stressed)
+        model.toggle(Feeling.worried)
+        model.toggle(Feeling.stressed)
+        model.toggle(CheckInArea.sleep)
+        model.toggle(CheckInArea.work)
+
+        #expect(model.feelings == [.worried])
+        #expect(model.areas == [.sleep, .work])
     }
 
-    /// The first few of each group, alphabetical; `FeelingTests` pins every word.
-    @Test(arguments: [
-        (Pleasantness.veryUnpleasant, [Feeling.angry, .annoyed, .anxious], [Feeling.amazed, .amused, .brave]),
-        (.neutral, [.calm, .content, .drained], [.amazed, .amused, .angry]),
-        (.pleasant, [.amazed, .amused, .brave], [.angry, .annoyed, .anxious]),
-    ])
-    func `step 2 lists the words that fit how it feels first`(
-        pleasantness: Pleasantness,
-        first: [Feeling],
-        more: [Feeling],
-    ) {
-        let model = onWords(pleasantness)
-
-        #expect(Array(model.groupedFeelings.first.prefix(3)) == first)
-        #expect(Array(model.groupedFeelings.more.prefix(3)) == more)
-    }
-
+    /// Each level offers its own words, so a word picked for another would be left out of sight.
     @Test
-    func `the words under More stay hidden until More is tapped`() {
-        let model = onWords(.unpleasant)
-        #expect(!model.showsMoreFeelings)
+    func `picking another level clears the words but keeps the areas`() {
+        let model = CheckInViewModel()
+        model.choose(.unpleasant)
+        model.toggle(Feeling.worried)
+        model.toggle(CheckInArea.money)
 
-        model.showMoreFeelings()
+        model.choose(.unpleasant)
+        #expect(model.feelings == [.worried])
 
-        #expect(model.showsMoreFeelings)
-    }
-
-    @Test
-    func `a word picked under More keeps More open, even once unpicked`() {
-        let model = onWords(.unpleasant)
-        model.showMoreFeelings()
-
-        // Calm is under More for unpleasant. Unpicking it leaves More open, rather than folding it away under the
-        // person's finger.
-        model.toggle(.calm)
-        model.toggle(.calm)
-
-        #expect(model.showsMoreFeelings)
-    }
-
-    @Test
-    func `words toggle on and off and keep the order they were picked in`() {
-        let model = onWords(.unpleasant)
-
-        model.toggle(.overwhelmed)
-        model.toggle(.anxious)
-        model.toggle(.drained)
-        #expect(model.feelings == [.overwhelmed, .anxious, .drained])
-
-        model.toggle(.anxious)
-        #expect(model.feelings == [.overwhelmed, .drained])
-    }
-
-    /// Whether or not the answer changes, the step left starts fresh; the earlier step keeps its answer.
-    @Test
-    func `going back clears the words picked and closes More, keeping how it feels`() {
-        let model = onWords(.unpleasant)
-        model.toggle(.anxious)
-        model.showMoreFeelings()
-
-        model.back()
-        #expect(model.step == .pleasantness)
-        #expect(model.pleasantness == .unpleasant)
-        model.next()
-
+        model.choose(.veryUnpleasant)
         #expect(model.feelings.isEmpty)
-        #expect(!model.showsMoreFeelings)
+        #expect(model.areas == [.money])
     }
 
     @Test
-    func `tapping Done saves the check-in and shows what to try`() {
-        let model = onWords(.unpleasant)
-        model.toggle(.anxious)
-        model.toggle(.overwhelmed)
-        model.next()
+    func `tapping Done saves how it feels, the words and the areas, then shows what to try`() throws {
+        let model = CheckInViewModel()
+        model.choose(.veryUnpleasant)
+        model.toggle(Feeling.lonely)
+        model.toggle(CheckInArea.family)
         var stored: [CheckIn] = []
 
         model.finish { stored.append($0) }
 
-        #expect(stored.count == 1)
-        #expect(stored.first?.pleasantness == .unpleasant)
-        #expect(stored.first?.feelings == [.anxious, .overwhelmed])
-        #expect(model.step == .finished(CheckInSuggestion(for: CheckInAnswer(
-            pleasantness: .unpleasant,
-            feelings: [.anxious, .overwhelmed],
-        ))))
+        let saved = try #require(stored.only)
+        #expect(saved.pleasantness == .veryUnpleasant)
+        #expect(saved.feelings == [.lonely])
+        #expect(saved.areas == [.family])
+        #expect(model.suggestion?.tools == [.beKind, .breathe])
     }
 
     @Test
-    func `if saving fails, it stays on step 3 to try again, and saves just once`() {
+    func `tapping Done does nothing before a level is picked`() {
+        let model = CheckInViewModel()
+        var stored: [CheckIn] = []
+
+        model.finish { stored.append($0) }
+
+        #expect(stored.isEmpty)
+        #expect(model.suggestion == nil)
+    }
+
+    @Test
+    func `if saving fails, the sheet stays to try again, and saves just once`() {
         struct Failed: Error {}
-        let model = onContexts(.neutral)
+        let model = CheckInViewModel()
+        model.choose(.neutral)
         var stored: [CheckIn] = []
 
         model.finish { _ in throw Failed() }
-        #expect(model.step == .contexts)
         #expect(model.saveFailed)
         #expect(model.suggestion == nil)
 
         model.finish { stored.append($0) }
+        model.finish { stored.append($0) }
+        #expect(!model.saveFailed)
         #expect(model.suggestion != nil)
-        #expect(!model.saveFailed)
-        #expect(stored.count == 1)
-    }
-
-    /// The failure note belongs to Done, so it shouldn't linger under Next.
-    @Test
-    func `going back after a failed save clears the failure`() {
-        struct Failed: Error {}
-        let model = onContexts(.neutral)
-        model.finish { _ in throw Failed() }
-
-        model.back()
-
-        #expect(!model.saveFailed)
-    }
-
-    @Test
-    func `once saved, Done doesn't save again`() {
-        let model = onContexts(.pleasant)
-        var stored: [CheckIn] = []
-
-        model.finish { stored.append($0) }
-        model.finish { stored.append($0) }
-
         #expect(stored.count == 1)
     }
 
     @Test
-    func `the finish screen sums up how it felt, then each word in the order picked`() {
-        let model = onWords(.veryUnpleasant)
-        model.toggle(.lonely)
-        model.toggle(.hopeless)
-        model.next()
+    func `once checked in, the chips say how it felt, then each word and area in the order picked`() {
+        let model = CheckInViewModel()
+        model.choose(.unpleasant)
+        model.toggle(Feeling.worried)
+        model.toggle(Feeling.stressed)
+        model.toggle(CheckInArea.work)
 
         model.finish { _ in }
 
-        #expect(model.summary == ["Very unpleasant", "Lonely", "Hopeless"])
+        #expect(model.summary == ["Feeling bad", "Worried", "Stressed", "Work"])
     }
 
     @Test(arguments: [
-        (Pleasantness.veryUnpleasant, "Thanks for naming it. That alone gives you a little space from it."),
-        (.slightlyUnpleasant, "Thanks for naming it. That alone gives you a little space from it."),
-        (.neutral, "Noticing how you are, whatever it is, is the practice."),
-        (.slightlyPleasant, "Noticing a good moment counts too. Your brain learns from what feels good."),
-        (.veryPleasant, "Noticing a good moment counts too. Your brain learns from what feels good."),
+        (Pleasantness.veryUnpleasant, "Thanks for noticing. If you want, try one of these for a minute."),
+        (.unpleasant, "Thanks for noticing. If you want, try one of these for a minute."),
+        (.neutral, "Noted. Checking in when things are just okay helps you see the pattern too."),
+        (.pleasant, "Noted. It helps to notice the good moments as well."),
+        (.veryPleasant, "Noted. It helps to notice the good moments as well."),
     ])
-    func `the finish screen's line fits how it felt`(pleasantness: Pleasantness, line: String) {
-        let model = onContexts(pleasantness)
+    func `the line under the chips fits how it felt`(pleasantness: Pleasantness, line: String) {
+        let model = CheckInViewModel()
+        model.choose(pleasantness)
 
         model.finish { _ in }
 
         #expect(model.closingLine.map { String(localized: $0) } == line)
     }
 
-    /// A check-in on step 2, after `pleasantness`.
-    private func onWords(_ pleasantness: Pleasantness) -> CheckInViewModel {
+    @Test
+    func `before a level is picked there are no chips or line`() {
         let model = CheckInViewModel()
-        model.choose(pleasantness)
-        model.next()
-        return model
+
+        #expect(model.summary.isEmpty)
+        #expect(model.closingLine == nil)
     }
 
-    /// A check-in on step 3, after `pleasantness` and no words.
-    private func onContexts(_ pleasantness: Pleasantness) -> CheckInViewModel {
-        let model = onWords(pleasantness)
-        model.next()
-        return model
+    /// The sheet shows what was saved, so nothing picked after Done may change it.
+    @Test
+    func `once saved, the level, words and areas can't change`() {
+        let model = CheckInViewModel()
+        model.choose(.unpleasant)
+        model.toggle(Feeling.worried)
+        model.finish { _ in }
+
+        model.choose(.pleasant)
+        model.toggle(Feeling.worried)
+        model.toggle(CheckInArea.sleep)
+
+        #expect(model.pleasantness == .unpleasant)
+        #expect(model.feelings == [.worried])
+        #expect(model.areas.isEmpty)
+        #expect(model.summary == ["Feeling bad", "Worried"])
+    }
+
+    @Test
+    func `each failed save leaves the note up, until one works`() {
+        struct Failed: Error {}
+        let model = CheckInViewModel()
+        model.choose(.neutral)
+
+        model.finish { _ in throw Failed() }
+        model.finish { _ in throw Failed() }
+        #expect(model.saveFailed)
+
+        model.finish { _ in }
+        #expect(!model.saveFailed)
     }
 }

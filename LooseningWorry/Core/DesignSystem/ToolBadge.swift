@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// A tool's symbol in its own color on its tint (ADR 0001), as on the tool card and the check-in's other tools, or in
-/// neutral gray, as on Home's Quick tools (ADR 0008). Decoration beside the tool's name, so VoiceOver skips it.
+/// A tool's symbol in its own color on its tint (ADR 0001), as on the tool card, or in neutral gray, as on Home's Quick
+/// tools (ADR 0008) and the check-in's tool rows. Decoration beside the tool's name, so VoiceOver skips it.
 struct ToolBadge: View {
     enum Size {
-        /// Over or beside just the name, as on Home's Quick tools and the check-in's tiles.
+        /// Over or beside just the name, as on Home's Quick tools and the check-in's tool rows.
         case tile
         /// Beside a name and a line about the tool, as on the tool card.
         case card

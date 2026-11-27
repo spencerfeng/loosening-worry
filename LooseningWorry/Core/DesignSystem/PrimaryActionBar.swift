@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// A flow's main button, pinned to the bottom, with a note above it when the last try failed: the logger's Save, the
-/// check-in's Next and Done.
+/// A flow's main button, pinned to the bottom, with a note above it when the last try failed: the logger's Save and
+/// the check-in's Done.
 struct PrimaryActionBar: View {
     let title: LocalizedStringResource
     /// Shown above the button when set. The screen announces it when it appears, so VoiceOver skips it here.
     let failure: LocalizedStringResource?
     let isEnabled: Bool
+    var style = PrimaryButton.Style.pinned
     let action: () -> Void
 
     var body: some View {
@@ -18,17 +19,7 @@ struct PrimaryActionBar: View {
                     .foregroundStyle(.theme(.redOnTint))
                     .accessibilityHidden(true)
             }
-            Button(action: action) {
-                Text(title)
-                    .font(.theme(.headline))
-                    .foregroundStyle(.theme(.textOnAccent))
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(.theme(.accent), in: .capsule)
-                    .shadow(color: .theme(.accentShadow).opacity(0.3), radius: 8, y: 6)
-                    .contentShape(.capsule)
-            }
-            .buttonStyle(.plain)
-            .disabled(!isEnabled)
+            PrimaryButton(title: title, isEnabled: isEnabled, style: style, action: action)
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)

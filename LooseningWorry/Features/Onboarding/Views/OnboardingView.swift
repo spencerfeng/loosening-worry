@@ -141,24 +141,6 @@ private struct PageDots: View {
     }
 }
 
-private struct PrimaryButton: View {
-    let title: LocalizedStringResource
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.theme(.headline))
-                .foregroundStyle(.theme(.textOnAccent))
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(.theme(.accent), in: .capsule)
-                .shadow(color: .theme(.accentShadow), radius: 8, y: 6)
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 /// Each screen's words. Draft copy; the Good to know screen needs the clinician's review before launch.
 private extension OnboardingStep {
     var title: LocalizedStringResource {

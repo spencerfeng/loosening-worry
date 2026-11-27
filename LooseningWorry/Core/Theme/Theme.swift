@@ -51,6 +51,10 @@ extension Theme {
         /// Shapes for what a habit gave and when it was noticed: the old habit's share of Insights' bars and Nice
         /// catch's no-better dots in red, and gray for afterwards or an unclear result (ADR 0007).
         case redFill, grayFill
+        /// The check-in's five level dots, awful to great: mauve below okay, gray at it, ochre above, each growing
+        /// toward
+        /// its end of the scale. Shapes only, with no text on them (ADR 0010).
+        case levelAwfulFill, levelBadFill, levelOkayFill, levelGoodFill, levelGreatFill
 
         var resource: ColorResource {
             switch self {
@@ -92,6 +96,11 @@ extension Theme {
             case .violetFill: .violetFill
             case .redFill: .redFill
             case .grayFill: .grayFill
+            case .levelAwfulFill: .levelAwfulFill
+            case .levelBadFill: .levelBadFill
+            case .levelOkayFill: .levelOkayFill
+            case .levelGoodFill: .levelGoodFill
+            case .levelGreatFill: .levelGreatFill
             }
         }
     }

@@ -1,8 +1,8 @@
 import Foundation
 import os
 
-/// The "+ Add your own" field, shared by the logger and the check-in: whether it's open, what's typed, and the last
-/// text added that couldn't be saved to the person's list.
+/// The logger's "+ Add your own" field: whether it's open, what's typed, and the last text added that couldn't be saved
+/// to the person's list.
 struct AddOwnDraft: Equatable {
     private(set) var isOpen = false
     /// What the person has typed.

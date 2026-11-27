@@ -1,7 +1,7 @@
 import Foundation
 
-/// What each tool does for a hard feeling, in a line under its name on a tool card: the check-in's tools and the
-/// logger's "Nothing yet". Drafts for the reviewer.
+/// What each tool does for a hard feeling, in a line under its name: the check-in's tool rows, the logger's "Nothing
+/// yet" and Nice catch. Drafts for the reviewer.
 extension QuickTool {
     var reason: LocalizedStringResource {
         switch self {

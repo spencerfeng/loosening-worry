@@ -91,14 +91,12 @@ struct OptionStore {
         try saveOrRollBack()
     }
 
-    /// The ids of the person's own options of `kind` that showed `label` and were deleted, as the loops or check-ins
-    /// logged with them still hold them: ids made for an option of their own that no option has now. Starters, tools
-    /// and tool outcomes have ids of their own kinds, never taken.
+    /// The ids of the person's own options of `kind` that showed `label` and were deleted, as the loops logged with
+    /// them
+    /// still hold them: ids made for an option of their own that no option has now. Starters, tools and tool outcomes
+    /// have ids of their own kinds, never taken.
     private func deletedIDs(showing label: String, for kind: OptionKind, saved: [LoopOption]) throws -> [String] {
-        let logged: [OptionChoice] = switch kind {
-        case .context: try context.fetch(FetchDescriptor<CheckIn>()).flatMap(\.contexts)
-        default: try context.fetch(FetchDescriptor<Loop>()).compactMap { $0.answer(for: kind) }
-        }
+        let logged = try context.fetch(FetchDescriptor<Loop>()).compactMap { $0.answer(for: kind) }
         let taken = Set(saved.map(\.optionID))
         var ids: [String] = []
         for entry in logged where entry.label == label {
@@ -141,8 +139,7 @@ struct OptionStore {
         option.isHidden = false
         option.updatedAt = .now
         // Where it's listed newest first, coming back puts it first, as a new one would be. Step 3 keeps the order
-        // they were added, so a result keeps its place; contexts are alphabetical. A starter keeps its place among the
-        // starters.
+        // they were added, so a result keeps its place. A starter keeps its place among the starters.
         if option.isCustom, option.kind.choiceOrder == .ownNewestFirst {
             option.createdAt = .now
         }

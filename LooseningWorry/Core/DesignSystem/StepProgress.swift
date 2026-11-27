@@ -1,4 +1,4 @@
-/// Where one step of a flow stands: the logger's three, the check-in's two.
+/// Where one of the logger's steps stands.
 enum StepProgress: Equatable {
     /// Answered, and not being asked.
     case answered

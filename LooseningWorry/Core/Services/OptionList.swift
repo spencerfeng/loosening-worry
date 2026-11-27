@@ -1,6 +1,6 @@
 import Foundation
 
-/// One choice a step shows: in the logger, or among the check-in's contexts.
+/// One choice a logger step shows.
 struct OptionChoice: Equatable, Sendable {
     /// What a loop stores to count this choice by: the starter's id, or the `optionID` of the person's own option.
     let id: String
@@ -45,7 +45,7 @@ struct OptionChoice: Equatable, Sendable {
     }
 }
 
-/// Combines the starters with what the person saved into the choices the logger and the check-in show.
+/// Combines the starters with what the person saved into the choices the logger shows.
 enum OptionList {
     /// The person's own options and the starters they haven't hidden, each in its own words (options can't be
     /// renamed), in the kind's `choiceOrder`. Hidden options are left out, and each text (case included) appears only
@@ -56,7 +56,7 @@ enum OptionList {
         let starters = starterChoices(for: kind, overrides: winningOverrides(in: ofKind))
         let custom = customChoicesOldestFirst(in: ofKind)
         let all = switch kind.choiceOrder {
-        case .ownNewestFirst, .alphabetical: custom.reversed() + starters
+        case .ownNewestFirst: custom.reversed() + starters
         case .startersFirst: starters + custom
         }
         var shown: [OptionChoice] = []
@@ -69,12 +69,7 @@ enum OptionList {
                 shown.append(choice)
             }
         }
-        return kind.choiceOrder == .alphabetical ? alphabetical(shown) : shown
-    }
-
-    /// `choices` in alphabetical order in the person's language, as check-in contexts are listed.
-    static func alphabetical(_ choices: [OptionChoice]) -> [OptionChoice] {
-        choices.sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
+        return shown
     }
 
     /// Each id an option of `kind` was logged under, mapped to the one choice that stands for it: the choice showing it

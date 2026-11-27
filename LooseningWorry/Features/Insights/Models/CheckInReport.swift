@@ -9,13 +9,10 @@ struct CheckInReport {
         let count: Int
     }
 
-    /// A context picked on check-ins of one side: "Work, 3 of 4 check-ins".
-    struct ContextShare: Equatable {
-        /// What it's counted by: the choice the check-in shows, whichever copy of its words was picked.
-        let id: String
-        let label: String
-        /// The check-ins of the side that picked it, out of every check-in of the side, those that picked no context
-        /// too.
+    /// An area picked on check-ins of one side: "Work, 3 of 4 check-ins".
+    struct AreaShare: Equatable {
+        let area: CheckInArea
+        /// The check-ins of the side that picked it, out of every check-in of the side, those that picked no area too.
         let share: Share
     }
 
@@ -34,16 +31,12 @@ struct CheckInReport {
     let period: InsightsPeriod
     /// The check-ins in the period up to now that this version can place on a side.
     private let checkIns: [CheckIn]
-    /// Each id a context was picked under, mapped to the choice the check-in shows for it now.
-    private let shownContexts: [String: OptionChoice]
 
-    /// `saved` is the person's options, so copies of one context count as the one choice the check-in shows.
-    init(checkIns: [CheckIn], saved: [LoopOption], period: InsightsPeriod, now: Date, calendar: Calendar) {
+    init(checkIns: [CheckIn], period: InsightsPeriod, now: Date, calendar: Calendar) {
         self.period = period
         let start = period.start(now: now, calendar: calendar) ?? now
-        // One holding a step this version doesn't know can't go on a side, so it's left out of the total too.
+        // One holding a level this version doesn't know can't go on a side, so it's left out of the total too.
         self.checkIns = checkIns.filter { (start ... now).contains($0.createdAt) && $0.pleasantness != nil }
-        shownContexts = OptionList.choicesByID(for: .context, saved: saved)
     }
 
     var total: Int {
@@ -59,7 +52,7 @@ struct CheckInReport {
         )
     }
 
-    /// The five words named most, most first; words named as often go alphabetically, as the check-in lists them.
+    /// The five words named most, most first; words named as often go alphabetically.
     var namedFeelings: [NamedFeeling] {
         var counts: [Feeling: Int] = [:]
         for feeling in checkIns.flatMap(\.feelings) {
@@ -69,36 +62,28 @@ struct CheckInReport {
         return Self.top(5, of: named, count: \.count) { String(localized: $0.feeling.label) }
     }
 
-    /// "What weighs on you": the three contexts picked most on unpleasant check-ins.
-    var weighs: [ContextShare] {
-        contexts(on: .unpleasant)
+    /// "What weighs on you": the three areas picked most on unpleasant check-ins.
+    var weighs: [AreaShare] {
+        areas(on: .unpleasant)
     }
 
-    /// "What lifts you": the three contexts picked most on pleasant check-ins.
-    var lifts: [ContextShare] {
-        contexts(on: .pleasant)
+    /// "What lifts you": the three areas picked most on pleasant check-ins.
+    var lifts: [AreaShare] {
+        areas(on: .pleasant)
     }
 
-    /// The three contexts picked most on check-ins of `side`, most first; ones picked as often go alphabetically.
-    private func contexts(on side: Pleasantness.Side) -> [ContextShare] {
+    /// The three areas picked most on check-ins of `side`, most first; ones picked as often go alphabetically.
+    private func areas(on side: Pleasantness.Side) -> [AreaShare] {
         let onSide = checkIns.filter { $0.pleasantness?.side == side }
-        var counts: [String: (label: String, count: Int)] = [:]
-        for checkIn in onSide {
-            // One no longer shown, such as one removed, keeps its own id and its text as picked. Each context counts
-            // once per check-in, which can hold two copies of it picked before sync merged them.
-            var seen: Set<String> = []
-            for context in checkIn.contexts.map({ shownContexts[$0.id] ?? $0 }) where seen.insert(context.id).inserted {
-                counts[context.id, default: (context.label, 0)].count += 1
-            }
+        var counts: [CheckInArea: Int] = [:]
+        for area in onSide.flatMap(\.areas) {
+            counts[area, default: 0] += 1
         }
-        let shares = counts.map { id, picked in
-            ContextShare(id: id, label: picked.label, share: Share(count: picked.count, total: onSide.count))
-        }
-        return Self.top(3, of: shares, count: \.share.count, label: \.label)
+        let shares = counts.map { AreaShare(area: $0.key, share: Share(count: $0.value, total: onSide.count)) }
+        return Self.top(3, of: shares, count: \.share.count) { String(localized: $0.area.label) }
     }
 
-    /// The `limit` items counted most, most first; ones counted as often go alphabetically by `label`, as the check-in
-    /// lists words and contexts.
+    /// The `limit` items counted most, most first; ones counted as often go alphabetically by `label`.
     private static func top<Item>(
         _ limit: Int,
         of items: [Item],

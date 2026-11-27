@@ -77,7 +77,6 @@ struct InsightsView: View {
                         CheckInInsights(
                             report: CheckInReport(
                                 checkIns: checkIns,
-                                saved: savedOptions,
                                 period: period,
                                 now: .now,
                                 calendar: .current,

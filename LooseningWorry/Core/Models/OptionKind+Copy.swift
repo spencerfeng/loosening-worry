@@ -1,7 +1,7 @@
 import Foundation
 
-/// What a step that offers options says: one of a loop's steps in the logger, or the check-in's contexts. The
-/// logger's own words for a loop step, such as its summary label, are in `OptionKind+LoopCopy`.
+/// What a step that offers options says: one of a loop's steps in the logger. The logger's own words for a loop step,
+/// such as its summary label, are in `OptionKind+LoopCopy`.
 struct OptionStepCopy {
     let question: LocalizedStringResource
     let hint: LocalizedStringResource
@@ -65,28 +65,6 @@ extension OptionKind {
                     defaultValue: """
                     Core results can’t be removed and always stay in the same order, so step 3 never nudges your \
                     answer. To fix a typo in your own option, remove it and add it again.
-                    """,
-                ),
-            )
-        case .context:
-            OptionStepCopy(
-                question: LocalizedStringResource(
-                    "checkIn.context.question",
-                    defaultValue: "What's having the biggest impact on you?",
-                ),
-                hint: LocalizedStringResource("checkIn.context.hint", defaultValue: "Optional. Tap Done if none fits."),
-                addLabel: LocalizedStringResource("checkIn.context.addLabel", defaultValue: "Add a context"),
-                addPlaceholder: LocalizedStringResource(
-                    "checkIn.context.addPlaceholder",
-                    defaultValue: "e.g. Moving house",
-                ),
-                editLabel: LocalizedStringResource("checkIn.context.edit", defaultValue: "Edit your contexts"),
-                editTitle: LocalizedStringResource("edit.title.contexts", defaultValue: "Your contexts"),
-                editFootnote: LocalizedStringResource(
-                    "edit.footnote.contexts",
-                    defaultValue: """
-                    Removed contexts stop showing in check-ins. Past check-ins keep them, and you can restore them \
-                    any time or delete your own for good. To fix a typo, remove the context and add it again.
                     """,
                 ),
             )

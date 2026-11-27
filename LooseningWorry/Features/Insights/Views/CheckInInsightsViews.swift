@@ -39,7 +39,7 @@ extension CheckInReport {
     }
 }
 
-extension CheckInReport.ContextShare {
+extension CheckInReport.AreaShare {
     /// "3 of 7 check-ins", "1 of 1 check-in": a plural on the total, written by hand in the catalog.
     var line: LocalizedStringResource {
         let (count, total) = (share.count, share.total)
@@ -144,10 +144,10 @@ private struct NamedFeelingsCard: View {
     }
 }
 
-/// The contexts picked most on unpleasant check-ins and on pleasant ones, each out of that side's check-ins.
+/// The areas picked most on unpleasant check-ins and on pleasant ones, each out of that side's check-ins.
 private struct WeighsAndLiftsCard: View {
-    let weighs: [CheckInReport.ContextShare]
-    let lifts: [CheckInReport.ContextShare]
+    let weighs: [CheckInReport.AreaShare]
+    let lifts: [CheckInReport.AreaShare]
 
     var body: some View {
         InsightsCard(title: LocalizedStringResource(
@@ -185,7 +185,7 @@ private struct WeighsAndLiftsCard: View {
     private func group(
         _ title: LocalizedStringResource,
         side: Pleasantness.Side,
-        shares: [CheckInReport.ContextShare],
+        shares: [CheckInReport.AreaShare],
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
@@ -198,18 +198,18 @@ private struct WeighsAndLiftsCard: View {
                     .foregroundStyle(.theme(.textTertiary))
                     .accessibilityAddTraits(.isHeader)
             }
-            ForEach(shares, id: \.id) { context in
+            ForEach(shares, id: \.area) { row in
                 VStack(alignment: .leading, spacing: 6) {
                     // Side by side, or stacked when they don't fit, as on a trigger's page.
                     ViewThatFits(in: .horizontal) {
                         HStack {
-                            Text(verbatim: context.label).foregroundStyle(.theme(.textPrimary))
+                            Text(row.area.label).foregroundStyle(.theme(.textPrimary))
                             Spacer()
-                            Text(context.line).foregroundStyle(.theme(.textTertiary))
+                            Text(row.line).foregroundStyle(.theme(.textTertiary))
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: context.label).foregroundStyle(.theme(.textPrimary))
-                            Text(context.line).foregroundStyle(.theme(.textTertiary))
+                            Text(row.area.label).foregroundStyle(.theme(.textPrimary))
+                            Text(row.line).foregroundStyle(.theme(.textTertiary))
                         }
                     }
                     .font(.theme(.callout))
@@ -220,7 +220,7 @@ private struct WeighsAndLiftsCard: View {
                             GeometryReader { proxy in
                                 Capsule()
                                     .fill(.theme(side.color))
-                                    .frame(width: proxy.size.width * context.share.fraction)
+                                    .frame(width: proxy.size.width * row.share.fraction)
                             }
                         }
                         .accessibilityHidden(true)

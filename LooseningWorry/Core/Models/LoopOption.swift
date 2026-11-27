@@ -1,19 +1,17 @@
 import Foundation
 import SwiftData
 
-/// What an option answers: one of a loop's three steps, or a check-in's context.
+/// What an option answers: one of a loop's three steps.
 ///
 /// The raw value is what `LoopOption` stores, so it never changes once released.
 enum OptionKind: String, CaseIterable, Sendable {
     case trigger, behavior, result
-    /// What's having the biggest impact on the person, the check-in's last step.
-    case context
     /// A kind from a newer version, read from a synced option. No list asks for it, so such options stay out of
     /// sight; see `init(from:)`.
     case unrecognized
 
     /// The kinds this version offers.
-    static let allCases: [OptionKind] = [.trigger, .behavior, .result, .context]
+    static let allCases: [OptionKind] = [.trigger, .behavior, .result]
 
     /// A loop's steps, in the logger's order.
     static let loopSteps: [OptionKind] = [.trigger, .behavior, .result]
@@ -24,15 +22,12 @@ enum OptionKind: String, CaseIterable, Sendable {
         case ownNewestFirst
         /// The starters in their fixed order, then the person's own, oldest first, so step 3 never nudges the answer.
         case startersFirst
-        /// The person's own and the starters together, alphabetical in the person's language.
-        case alphabetical
     }
 
     var choiceOrder: ChoiceOrder {
         switch self {
         case .trigger, .behavior: .ownNewestFirst
         case .result: .startersFirst
-        case .context: .alphabetical
         // Never listed, so any order does.
         case .unrecognized: .ownNewestFirst
         }
@@ -57,7 +52,7 @@ extension OptionKind: Codable {
     }
 }
 
-/// A trigger, behavior, result or check-in context the person added, or their change to a starter.
+/// A trigger, behavior or result the person added, or their change to a starter.
 ///
 /// With no `starterID` it is their own option. With one, it overrides that `StarterOption` to hide it from their list;
 /// starters can't be renamed. It keeps the starter's full text, so adding that text again brings the starter back.

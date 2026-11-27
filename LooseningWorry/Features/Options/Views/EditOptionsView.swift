@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// "Your options": add, remove and restore the person's triggers, behaviors and results, opened from a logger step on
-/// that step's tab; or their check-in contexts, opened from the check-in with no other tabs.
+/// that step's tab.
 struct EditOptionsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -13,27 +13,22 @@ struct EditOptionsView: View {
     /// keeps its title while it closes.
     @State private var pendingDelete: OptionChoice?
     @State private var isConfirmingDelete = false
-    /// Told about each option the person adds here, so the screen that opened this one can pick it.
-    private let added: (OptionChoice) -> Void
 
-    init(kind: OptionKind, added: @escaping (OptionChoice) -> Void = { _ in }) {
+    init(kind: OptionKind) {
         _model = State(initialValue: EditOptionsViewModel(kind: kind))
-        self.added = added
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.section) {
-                if tabs.count > 1 {
-                    Picker(selection: kindSelection) {
-                        ForEach(tabs, id: \.self) { kind in
-                            Text(kind.loopCopy.optionsTab).tag(kind)
-                        }
-                    } label: {
-                        Text(LocalizedStringResource("edit.tabs", defaultValue: "Option type"))
+                Picker(selection: kindSelection) {
+                    ForEach(OptionKind.loopSteps, id: \.self) { kind in
+                        Text(kind.loopCopy.optionsTab).tag(kind)
                     }
-                    .pickerStyle(.segmented)
+                } label: {
+                    Text(LocalizedStringResource("edit.tabs", defaultValue: "Option type"))
                 }
+                .pickerStyle(.segmented)
 
                 if let error = model.editError {
                     Text(error.message)
@@ -110,11 +105,6 @@ struct EditOptionsView: View {
         }
     }
 
-    /// The logger's three steps, or just the contexts when opened from a check-in.
-    private var tabs: [OptionKind] {
-        OptionKind.loopSteps.contains(model.kind) ? OptionKind.loopSteps : [model.kind]
-    }
-
     private var kindSelection: Binding<OptionKind> {
         Binding { model.kind } set: { kind in
             withAnimation(animation) { model.select(kind) }
@@ -128,7 +118,7 @@ struct EditOptionsView: View {
     private func add() {
         withAnimation(animation) {
             model.add(saved: savedOptions) { text in
-                try added(OptionStore(context: modelContext).addOwn(text, kind: model.kind))
+                _ = try OptionStore(context: modelContext).addOwn(text, kind: model.kind)
             }
         }
     }

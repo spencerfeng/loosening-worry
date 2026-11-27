@@ -14,32 +14,6 @@ struct OptionListTests {
     }
 
     @Test
-    func `check-in contexts list theirs among the starters, alphabetically`() {
-        let movingHouse = LoopOption(kind: .context, label: "Moving house")
-        let exams = LoopOption(kind: .context, label: "exams")
-        let hidden = LoopOption(overriding: .contextWeather, label: "Weather")
-        hidden.isHidden = true
-
-        let choices = OptionList.choices(for: .context, saved: [movingHouse, exams, hidden])
-
-        #expect(choices.map(\.label) == [
-            "Community", "Current events", "Dating", "Education", "exams", "Family", "Fitness", "Friends", "Health",
-            "Hobbies", "Identity", "Money", "Moving house", "Partner", "Self-care", "Spirituality", "Tasks", "Travel",
-            "Work",
-        ])
-    }
-
-    @Test
-    func `a context of theirs with a starter's text appears once, as theirs`() {
-        let own = LoopOption(kind: .context, label: "Work")
-
-        let work = OptionList.choices(for: .context, saved: [own]).filter { $0.label == "Work" }
-
-        #expect(work.map(\.id) == [own.optionID])
-        #expect(work.first?.mergedIDs == ["context.work"])
-    }
-
-    @Test
     func `a choice of the person's own is identified by its option id`() {
         let custom = LoopOption(kind: .trigger, label: "Rent due")
 

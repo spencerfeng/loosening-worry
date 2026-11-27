@@ -85,20 +85,6 @@ struct OptionDeleteTests {
         #expect(trigger.id != work.id)
     }
 
-    @Test
-    func `adding a deleted context's text again counts its past check-ins with it`() throws {
-        let moving = try store.addOwn("Moving house", kind: .context)
-        let checkIn = CheckIn(CheckInAnswer(pleasantness: .unpleasant, feelings: [], contexts: [moving]))
-        context.insert(checkIn)
-        try store.remove(moving)
-        try store.delete(moving)
-
-        let again = try store.addOwn("Moving house", kind: .context)
-
-        #expect(again.allIDs.contains(moving.id))
-        #expect(checkIn.contextLabels == ["Moving house"])
-    }
-
     /// A loop met with a tool stores the tool and how it went under ids of their own, which no option holds. Taking
     /// one would count the person's own habit as the tool, so only ids made for options of their own are taken.
     @Test

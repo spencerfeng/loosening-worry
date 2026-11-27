@@ -174,21 +174,14 @@ struct ModelPersistenceTests {
     }
 
     @Test
-    func `a check-in reads back with its contexts' ids and text, in order`() throws {
-        let checkIn = CheckIn(CheckInAnswer(pleasantness: .neutral, feelings: [], contexts: [
-            OptionChoice(.contextWork, label: "Work"),
-            OptionChoice(id: "own-1", label: "Moving house"),
-        ]))
+    func `a check-in reads back with the areas picked, in order`() throws {
+        let checkIn = CheckIn(CheckInAnswer(pleasantness: .neutral, feelings: [], areas: [.sleep, .work]))
 
         let reader = try save(checkIn)
         let fetched = try #require(try reader.fetch(FetchDescriptor<CheckIn>()).only)
 
-        #expect(fetched.contextIDs == ["context.work", "own-1"])
-        #expect(fetched.contextLabels == ["Work", "Moving house"])
-        #expect(fetched.contexts == [
-            OptionChoice(.contextWork, label: "Work"),
-            OptionChoice(id: "own-1", label: "Moving house"),
-        ])
+        #expect(fetched.areaIDs == ["area.sleep", "area.work"])
+        #expect(fetched.areas == [.sleep, .work])
     }
 
     /// A newer version may add words; until this one knows them, they're left out rather than shown wrong.
@@ -201,10 +194,9 @@ struct ModelPersistenceTests {
         #expect(checkIn.feelings == [.calm])
     }
 
-    /// A newer version may add a step to the scale; until this one knows it, the check-in has none rather than failing
-    /// to load.
+    /// A newer version may add a level; until this one knows it, the check-in has none rather than failing to load.
     @Test
-    func `a check-in from a step this version doesn't know has no pleasantness`() throws {
+    func `a check-in from a level this version doesn't know has no pleasantness`() throws {
         let checkIn = CheckIn(CheckInAnswer(pleasantness: .neutral, feelings: [.calm]))
         checkIn.pleasantnessID = "addedLater"
 

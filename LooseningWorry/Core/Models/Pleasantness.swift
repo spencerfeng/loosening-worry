@@ -1,47 +1,41 @@
 import Foundation
 
-/// How a feeling is overall, the check-in's first question: State of Mind's seven steps, unpleasant to pleasant.
+/// How a feeling is overall, the check-in's first question: five levels, awful to great.
 ///
 /// The raw value is what a check-in stores, so it never changes once released.
 enum Pleasantness: String, CaseIterable, Codable, Sendable {
     case veryUnpleasant
     case unpleasant
-    case slightlyUnpleasant
     case neutral
-    case slightlyPleasant
     case pleasant
     case veryPleasant
 
-    /// Which side of neutral a step is on.
+    /// Which side of okay a level is on.
     enum Side {
         case unpleasant, neutral, pleasant
     }
 
     var side: Side {
         switch self {
-        case .veryUnpleasant, .unpleasant, .slightlyUnpleasant: .unpleasant
+        case .veryUnpleasant, .unpleasant: .unpleasant
         case .neutral: .neutral
-        case .slightlyPleasant, .pleasant, .veryPleasant: .pleasant
+        case .pleasant, .veryPleasant: .pleasant
         }
     }
 
-    /// Whether the step is below neutral.
+    /// Whether the level is below okay.
     var isUnpleasant: Bool {
         side == .unpleasant
     }
 
-    /// The step as the check-in shows it, translated.
+    /// The level as the check-in shows it, translated.
     var label: LocalizedStringResource {
         switch self {
-        case .veryUnpleasant: LocalizedStringResource("pleasantness.veryUnpleasant", defaultValue: "Very unpleasant")
-        case .unpleasant: LocalizedStringResource("pleasantness.unpleasant", defaultValue: "Unpleasant")
-        case .slightlyUnpleasant:
-            LocalizedStringResource("pleasantness.slightlyUnpleasant", defaultValue: "Slightly unpleasant")
-        case .neutral: LocalizedStringResource("pleasantness.neutral", defaultValue: "Neutral")
-        case .slightlyPleasant:
-            LocalizedStringResource("pleasantness.slightlyPleasant", defaultValue: "Slightly pleasant")
-        case .pleasant: LocalizedStringResource("pleasantness.pleasant", defaultValue: "Pleasant")
-        case .veryPleasant: LocalizedStringResource("pleasantness.veryPleasant", defaultValue: "Very pleasant")
+        case .veryUnpleasant: LocalizedStringResource("pleasantness.awful", defaultValue: "Awful")
+        case .unpleasant: LocalizedStringResource("pleasantness.bad", defaultValue: "Bad")
+        case .neutral: LocalizedStringResource("pleasantness.okay", defaultValue: "Okay")
+        case .pleasant: LocalizedStringResource("pleasantness.good", defaultValue: "Good")
+        case .veryPleasant: LocalizedStringResource("pleasantness.great", defaultValue: "Great")
         }
     }
 }

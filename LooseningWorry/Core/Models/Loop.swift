@@ -49,7 +49,7 @@ final class Loop {
         case .trigger: OptionChoice(id: triggerID, label: triggerLabel)
         case .behavior: OptionChoice(id: behaviorID, label: behaviorLabel)
         case .result: OptionChoice(id: resultID, label: resultLabel)
-        case .context, .unrecognized: nil
+        case .unrecognized: nil
         }
     }
 

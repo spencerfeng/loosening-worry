@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A tool to try, as a card that starts it: its icon, its name and a line about it. Nice catch's suggestion and the
-/// check-in's.
+/// logger's "Nothing yet".
 struct ToolCard: View {
     let tool: QuickTool
     let detail: LocalizedStringResource
