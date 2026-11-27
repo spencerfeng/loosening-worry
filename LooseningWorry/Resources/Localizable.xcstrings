@@ -4242,17 +4242,6 @@
         }
       }
     },
-    "settings.reminder.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A gentle nudge each day to pause and notice what worry's been up to."
-          }
-        }
-      }
-    },
     "settings.reminder.time" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -4260,6 +4249,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Time"
+          }
+        }
+      }
+    },
+    "settings.reminder.what" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your next lesson, then a daily check-in."
           }
         }
       }

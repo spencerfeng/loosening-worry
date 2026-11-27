@@ -53,8 +53,8 @@ struct SettingsView: View {
                     SectionLabel(LocalizedStringResource("settings.reminders", defaultValue: "Notifications"))
                 } footer: {
                     SettingsFooter(LocalizedStringResource(
-                        "settings.reminder.footer",
-                        defaultValue: "A gentle nudge each day to pause and notice what worry's been up to.",
+                        "settings.reminder.what",
+                        defaultValue: "Your next lesson, then a daily check-in.",
                     ))
                 }
 
