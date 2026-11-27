@@ -962,46 +962,46 @@
         }
       }
     },
-    "home.checkIn.hint" : {
+    "home.checkIn.group" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Opens a check-in"
+            "value" : "Check in: how are you right now"
           }
         }
       }
     },
-    "home.checkIn.none" : {
+    "home.checkIn.last" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "None yet today"
+            "value" : "Last: %1$@ · %2$@"
           }
         }
       }
     },
-    "home.checkIn.title" : {
+    "home.checkIn.level" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Check in"
+            "value" : "Check in: %@"
           }
         }
       }
     },
-    "home.checkIn.today" : {
+    "home.checkIn.question" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld today · last at %2$@"
+            "value" : "How are you right now?"
           }
         }
       }
@@ -3952,6 +3952,61 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Okay"
+          }
+        }
+      }
+    },
+    "pleasantness.spoken.neutral" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Neutral"
+          }
+        }
+      }
+    },
+    "pleasantness.spoken.pleasant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pleasant"
+          }
+        }
+      }
+    },
+    "pleasantness.spoken.unpleasant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unpleasant"
+          }
+        }
+      }
+    },
+    "pleasantness.spoken.veryPleasant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Very pleasant"
+          }
+        }
+      }
+    },
+    "pleasantness.spoken.veryUnpleasant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Very unpleasant"
           }
         }
       }

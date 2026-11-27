@@ -16,7 +16,7 @@ struct CheckInView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var model = CheckInViewModel()
+    @State private var model: CheckInViewModel
     @State private var runningTool: QuickTool?
     @State private var phase = Phase.asking
     /// Whether the sheet has grown to make room for the words and areas.
@@ -35,6 +35,14 @@ struct CheckInView: View {
     @State private var sequence: Task<Void, Never>?
     /// Closes the check-in and opens the logger, from the link under the tools.
     let logLoop: () -> Void
+
+    /// Starts at `level`, picked on Home's check-in card, with the words and areas already showing; or with none.
+    init(startingAt level: Pleasantness? = nil, logLoop: @escaping () -> Void) {
+        _model = State(initialValue: CheckInViewModel(startingAt: level))
+        _isExpanded = State(initialValue: level != nil)
+        _showsDetails = State(initialValue: level != nil)
+        self.logLoop = logLoop
+    }
 
     var body: some View {
         ScrollView {
@@ -316,38 +324,11 @@ private struct LevelPicker: View {
                     .contentShape(.rect(cornerRadius: 18))
                 }
                 .buttonStyle(.plain)
+                // Read by what the level means; Voice Control still answers to the name on the button.
+                .accessibilityLabel(Text(level.spokenName))
+                .accessibilityInputLabels([Text(level.label)])
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
-        }
-    }
-}
-
-/// A dot that grows toward each end: mauve below okay, gray at it, ochre above.
-private struct LevelMark: View {
-    let level: Pleasantness
-
-    var body: some View {
-        Circle()
-            .fill(.theme(color))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-
-    private var size: CGFloat {
-        switch level {
-        case .veryUnpleasant, .veryPleasant: 24
-        case .unpleasant, .pleasant: 17
-        case .neutral: 11
-        }
-    }
-
-    private var color: Theme.ColorRole {
-        switch level {
-        case .veryUnpleasant: .levelAwfulFill
-        case .unpleasant: .levelBadFill
-        case .neutral: .levelOkayFill
-        case .pleasant: .levelGoodFill
-        case .veryPleasant: .levelGreatFill
         }
     }
 }

@@ -8,18 +8,19 @@ Domain language for the app. The design source is the "Loosening Worry — App M
 - **Tool**: a short guided exercise someone can start any time worry shows up. Four exist: Get curious,
   Breathe, Note it and Be kind. Each tool is shown in one hue from the theme (see ADR 0001), but the
   hue is not the tool's identity.
-- **Check-in**: a short record of how the person feels right now, started from the Check in row on Home (under "For
-  you today", above the lesson) or from the reminder after the course. One sheet over Home, which never scrolls at
-  standard text sizes: how it feels, on five levels (Awful, Bad, Okay, Good, Great); then, once a level is picked and
-  both optional, six **words** for that level and any of the eight **check-in areas**; then Done. Picking another
-  level clears the words, as each level offers its own, and keeps the areas. The words and areas are fixed: unlike
-  options, they can't be added to, hidden or reworded. Nothing is written to Apple Health. It can be done any number of
-  times a day; Home shows today's count and the time of the last one. It never leads to the lesson. After Done the same
-  sheet says "Checked in", with what was picked and a line about it. When the feeling is unpleasant it offers two
-  tools, the one the words point to (worry words to Get curious, self-judgment to Be kind, heated words to Note it,
-  drained to Breathe) and then Breathe, or Get curious when the first is Breathe, with Log a loop under them. Insights
-  has a Check-ins side, beside Loops: how the check-ins felt (a mix, never a score or trend), the five words named
-  most, and the areas picked most on unpleasant and on pleasant check-ins. It waits for five check-ins in the period.
+- **Check-in**: a short record of how the person feels right now, started from Home's check-in card ("How are you right
+  now?", under the Log banner), whose buttons for each level open it with that level picked, or from the reminder after
+  the course. One sheet over Home, which never scrolls at standard text sizes: how it feels, on five levels (Awful, Bad,
+  Okay, Good, Great); then, once a level is picked and both optional, six **words** for that level and any of the eight
+  **check-in areas**; then Done. Picking another level clears the words, as each level offers its own, and keeps the
+  areas. The words and areas are fixed: unlike options, they can't be added to, hidden or reworded. Nothing is written
+  to Apple Health. It can be done any number of times a day; Home's card shows how the last one today felt and when. It
+  never leads to the lesson. After Done the same sheet says "Checked in", with what was picked and a line about it. When
+  the feeling is unpleasant it offers two tools, the one the words point to (worry words to Get curious, self-judgment
+  to Be kind, heated words to Note it, drained to Breathe) and then Breathe, or Get curious when the first is Breathe,
+  with Log a loop under them. Insights has a Check-ins side, beside Loops: how the check-ins felt (a mix, never a score
+  or trend), the five words named most, and the areas picked most on unpleasant and on pleasant check-ins. It waits for
+  five check-ins in the period.
 - **Check-in area**: what a check-in is about, one of eight areas of life the same for everyone (Work, Money, Health,
   Family, Partner, Friends, Sleep, News; `CheckInArea`). Not options: the specifics, such as "Moving house", belong to
   a loop's triggers in the logger.

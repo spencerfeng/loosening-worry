@@ -47,16 +47,20 @@ enum HomeContent {
         )
     }
 
-    /// Today's check-ins, for the Check in row: how many, and when the latest was.
-    struct CheckInsToday: Equatable {
-        let count: Int
-        let last: Date?
+    /// Today's last check-in, for the line on Home's check-in card: "Last: Bad · 1:40 pm".
+    struct LastCheckIn: Equatable {
+        let pleasantness: Pleasantness
+        let time: Date
     }
 
-    /// Check-ins since today began, up to now.
-    static func checkInsToday(_ checkIns: [CheckIn], now: Date, calendar: Calendar) -> CheckInsToday {
+    /// The latest check-in since today began, up to now; one at a level this version doesn't know is skipped.
+    static func lastCheckInToday(_ checkIns: [CheckIn], now: Date, calendar: Calendar) -> LastCheckIn? {
         let today = calendar.startOfDay(for: now) ... now
-        let times = checkIns.map(\.createdAt).filter(today.contains)
-        return CheckInsToday(count: times.count, last: times.max())
+        return checkIns
+            .filter { today.contains($0.createdAt) }
+            .compactMap { checkIn in
+                checkIn.pleasantness.map { LastCheckIn(pleasantness: $0, time: checkIn.createdAt) }
+            }
+            .max { $0.time < $1.time }
     }
 }

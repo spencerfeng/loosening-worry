@@ -16,11 +16,11 @@ The other pages had drifted to their own gaps, from 18 to 24, for the same job.
 
 `Theme.Spacing` holds three gaps, pinned in `ThemeSpacingTests`:
 
-- `section`, 28: between a page's sections. On Home: the greeting, the Log banner, "For you today", "Quick tools" and
-  the week line. A card that stands alone, with its title inside it, is a section of its own, so Insights' cards, a
-  trigger's page and the tool finish screen space their cards 28 apart.
-- `item`, 12: between the cards or tiles inside one section, such as the check-in row and the lesson card under
-  "For you today", Quick tools' tiles, and the tools offered under a heading. Also between parts that make one block,
+- `section`, 28: between a page's sections. On Home: the greeting, the Log banner, the check-in card, "For you today",
+  "Quick tools" and the week line. A card that stands alone, with its title inside it, is a section of its own, so
+  Home's check-in card, Insights' cards, a trigger's page and the tool finish screen space their cards 28 apart.
+- `item`, 12: between the cards or tiles inside one section, such as Quick tools' tiles and the tools offered under a
+  heading. Also between parts that make one block,
   such as Insights' title and its Loops | Check-ins switch, or Home's Settings button and greeting when they stack at
   the largest text sizes.
 - `heading`, 8: between a section's heading and its first card, and between a card and a note about it.

@@ -14,6 +14,8 @@ final class RootViewModel {
     private(set) var selectedTab: AppTab = .home
     var isLogSheetPresented = false
     var isCheckInPresented = false
+    /// The level a check-in starts at, picked on Home's check-in card; `nil` to start with none.
+    private(set) var checkInLevel: Pleasantness?
     /// The lesson open in the reader, over whichever tab it was opened from.
     var readingLesson: Lesson?
     var runningTool: QuickTool?
@@ -37,7 +39,7 @@ final class RootViewModel {
 
     private enum Next {
         case logger
-        case checkIn
+        case checkIn(Pleasantness?)
         case lesson(Lesson)
         case task(LessonAction)
     }
@@ -59,13 +61,14 @@ final class RootViewModel {
         if let lessonDay, let lesson = LessonCatalog.bundled.lesson(day: lessonDay) {
             show(.lesson(lesson))
         } else {
-            show(.checkIn)
+            show(.checkIn(nil))
         }
     }
 
-    /// Opens a check-in over whichever tab is showing, closing any other screen first.
-    func openCheckIn() {
-        show(.checkIn)
+    /// Opens a check-in over whichever tab is showing, closing any other screen first, starting at `level` if one
+    /// was picked on Home.
+    func openCheckIn(at level: Pleasantness? = nil) {
+        show(.checkIn(level))
     }
 
     /// The check-in's "Log it": closes the check-in; the logger opens in `screenClosed()` once it has gone.
@@ -131,7 +134,9 @@ final class RootViewModel {
     private func open(_ screen: Next) {
         switch screen {
         case .logger: isLogSheetPresented = true
-        case .checkIn: isCheckInPresented = true
+        case let .checkIn(level):
+            checkInLevel = level
+            isCheckInPresented = true
         case let .lesson(lesson): openLesson(lesson)
         case .task(.logLoop): isLogSheetPresented = true
         case .task(.openInsights): selectedTab = .insights

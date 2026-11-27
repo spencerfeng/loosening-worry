@@ -16,6 +16,16 @@ struct CheckInViewModelTests {
         #expect(model.canFinish)
     }
 
+    /// Opened from a level on Home, the sheet starts with it picked and its words showing.
+    @Test
+    func `a check-in started at a level has it picked, with its words`() {
+        let model = CheckInViewModel(startingAt: .veryUnpleasant)
+
+        #expect(model.pleasantness == .veryUnpleasant)
+        #expect(model.words == Feeling.words(for: .veryUnpleasant))
+        #expect(model.canFinish)
+    }
+
     @Test
     func `words and areas toggle on and off and keep the order they were picked in`() {
         let model = CheckInViewModel()

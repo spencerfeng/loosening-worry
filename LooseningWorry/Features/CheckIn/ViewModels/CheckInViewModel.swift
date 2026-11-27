@@ -18,6 +18,11 @@ final class CheckInViewModel {
     /// What the sheet offers once the check-in is saved; `nil` until then.
     private(set) var suggestion: CheckInSuggestion?
 
+    /// Starts at `level`, as when opened from a level on Home, or with none picked.
+    init(startingAt level: Pleasantness? = nil) {
+        pleasantness = level
+    }
+
     /// Whether Done can save: once a level is picked.
     var canFinish: Bool {
         pleasantness != nil

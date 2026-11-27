@@ -38,4 +38,16 @@ enum Pleasantness: String, CaseIterable, Codable, Sendable {
         case .veryPleasant: LocalizedStringResource("pleasantness.great", defaultValue: "Great")
         }
     }
+
+    /// What VoiceOver reads for the level: what it means rather than its short name, as the design names it.
+    var spokenName: LocalizedStringResource {
+        switch self {
+        case .veryUnpleasant:
+            LocalizedStringResource("pleasantness.spoken.veryUnpleasant", defaultValue: "Very unpleasant")
+        case .unpleasant: LocalizedStringResource("pleasantness.spoken.unpleasant", defaultValue: "Unpleasant")
+        case .neutral: LocalizedStringResource("pleasantness.spoken.neutral", defaultValue: "Neutral")
+        case .pleasant: LocalizedStringResource("pleasantness.spoken.pleasant", defaultValue: "Pleasant")
+        case .veryPleasant: LocalizedStringResource("pleasantness.spoken.veryPleasant", defaultValue: "Very pleasant")
+        }
+    }
 }

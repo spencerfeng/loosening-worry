@@ -206,6 +206,43 @@ struct RootViewModelTests {
         #expect(model.isCheckInPresented)
     }
 
+    /// Home's check-in card has a button per level; the check-in opens with the one tapped already picked.
+    @Test
+    func `a check-in opened at a level starts at that level`() {
+        let model = RootViewModel(onboarding: .finished)
+
+        model.openCheckIn(at: .unpleasant)
+
+        #expect(model.isCheckInPresented)
+        #expect(model.checkInLevel == .unpleasant)
+    }
+
+    @Test
+    func `a check-in opened without a level, as from the reminder, starts with none`() {
+        let model = RootViewModel(onboarding: .finished)
+        model.openCheckIn(at: .unpleasant)
+        model.isCheckInPresented = false
+        model.screenClosed()
+
+        model.openCheckIn()
+
+        #expect(model.isCheckInPresented)
+        #expect(model.checkInLevel == nil)
+    }
+
+    @Test
+    func `a check-in opened at a level over another screen keeps its level until it opens`() {
+        let model = RootViewModel(onboarding: .finished)
+        model.openSettings()
+
+        model.openCheckIn(at: .veryPleasant)
+        model.isSettingsPresented = false
+        model.screenClosed()
+
+        #expect(model.isCheckInPresented)
+        #expect(model.checkInLevel == .veryPleasant)
+    }
+
     @Test
     func `logging a loop from a check-in closes it and opens the logger once it has gone`() {
         let model = RootViewModel(onboarding: .finished)

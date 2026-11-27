@@ -111,40 +111,53 @@ struct HomeContentTests {
         #expect(week == HomeContent.WeekSummary(loops: 1, tools: 0))
     }
 
-    // MARK: - Check-ins today
+    // MARK: - Last check-in today
 
-    private static func checkIn(at date: Date) -> CheckIn {
-        let checkIn = CheckIn(CheckInAnswer(pleasantness: .neutral, feelings: []))
+    private static func checkIn(_ pleasantness: Pleasantness = .neutral, at date: Date) -> CheckIn {
+        let checkIn = CheckIn(CheckInAnswer(pleasantness: pleasantness, feelings: []))
         checkIn.createdAt = date
         return checkIn
     }
 
     @Test
-    func `yesterday's check-ins don't count toward today`() throws {
+    func `yesterday's check-ins don't show as today's last`() throws {
         let now = try Self.date(day: 21, hour: 9)
 
-        let today = try HomeContent.checkInsToday(
+        let last = try HomeContent.lastCheckInToday(
             [Self.checkIn(at: Self.date(day: 20, hour: 22))],
             now: now,
             calendar: Self.calendar,
         )
 
-        #expect(today == HomeContent.CheckInsToday(count: 0, last: nil))
+        #expect(last == nil)
     }
 
     @Test
-    func `today counts every check-in since midnight and shows the latest`() throws {
+    func `today's last check-in is the latest since midnight, with how it felt`() throws {
         let now = try Self.date(day: 21, hour: 14)
         let checkIns = try [
-            Self.checkIn(at: Self.date(day: 21, hour: 0)),
-            Self.checkIn(at: Self.date(day: 21, hour: 13)),
-            Self.checkIn(at: Self.date(day: 21, hour: 8)),
+            Self.checkIn(.pleasant, at: Self.date(day: 21, hour: 0)),
+            Self.checkIn(.unpleasant, at: Self.date(day: 21, hour: 13)),
+            Self.checkIn(.veryPleasant, at: Self.date(day: 21, hour: 8)),
             // From a device whose clock runs fast: not yet.
-            Self.checkIn(at: Self.date(day: 21, hour: 15)),
+            Self.checkIn(.neutral, at: Self.date(day: 21, hour: 15)),
         ]
 
-        let today = HomeContent.checkInsToday(checkIns, now: now, calendar: Self.calendar)
+        let last = HomeContent.lastCheckInToday(checkIns, now: now, calendar: Self.calendar)
 
-        #expect(try today == HomeContent.CheckInsToday(count: 3, last: Self.date(day: 21, hour: 13)))
+        #expect(try last == HomeContent.LastCheckIn(pleasantness: .unpleasant, time: Self.date(day: 21, hour: 13)))
+    }
+
+    /// A newer version may add a level; until this one knows it, Home skips that check-in rather than naming it wrong.
+    @Test
+    func `a check-in at a level this version doesn't know is skipped`() throws {
+        let now = try Self.date(day: 21, hour: 14)
+        let unknown = try Self.checkIn(at: Self.date(day: 21, hour: 13))
+        unknown.pleasantnessID = "addedLater"
+        let checkIns = try [Self.checkIn(.pleasant, at: Self.date(day: 21, hour: 9)), unknown]
+
+        let last = HomeContent.lastCheckInToday(checkIns, now: now, calendar: Self.calendar)
+
+        #expect(try last == HomeContent.LastCheckIn(pleasantness: .pleasant, time: Self.date(day: 21, hour: 9)))
     }
 }

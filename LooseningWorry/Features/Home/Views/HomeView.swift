@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Home: a greeting, a way into the logger, a check-in and today's lesson, the quick tools and a line about the week.
+/// Home: a greeting, a way into the logger, a check-in, today's lesson, the quick tools and a line about the week.
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var loops: [Loop]
@@ -41,20 +41,18 @@ struct HomeView: View {
                     }
                 }
                 LogBanner { root.select(.log) }
-                VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
-                    Text(LocalizedStringResource("home.forYou", defaultValue: "For you today"))
-                        .font(.theme(.title3))
-                        .foregroundStyle(.theme(.textPrimary))
-                        .accessibilityAddTraits(.isHeader)
-                    VStack(spacing: Theme.Spacing.item) {
-                        // Up to the actual time, like the week line below: a check-in just saved is later than the
-                        // timeline's minute, and would otherwise not count until the next one.
-                        CheckInRow(today: HomeContent.checkInsToday(checkIns, now: .now, calendar: .current)) {
-                            root.openCheckIn()
-                        }
-                        if let card = HomeContent.nextLesson(progress: lessonProgress, catalog: .bundled) {
-                            NextLessonCard(card: card) { root.openLesson(card.lesson) }
-                        }
+                // Up to the actual time, like the week line below: a check-in just saved is later than the timeline's
+                // minute, and would otherwise not show until the next one.
+                CheckInCard(last: HomeContent.lastCheckInToday(checkIns, now: .now, calendar: .current)) {
+                    root.openCheckIn(at: $0)
+                }
+                if let card = HomeContent.nextLesson(progress: lessonProgress, catalog: .bundled) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
+                        Text(LocalizedStringResource("home.forYou", defaultValue: "For you today"))
+                            .font(.theme(.title3))
+                            .foregroundStyle(.theme(.textPrimary))
+                            .accessibilityAddTraits(.isHeader)
+                        NextLessonCard(card: card) { root.openLesson(card.lesson) }
                     }
                 }
                 QuickToolsGrid { root.openTool($0) }
@@ -165,53 +163,95 @@ private struct LogBanner: View {
     }
 }
 
-/// Opens a check-in, with how many there have been today and when the last was. There can be any number a day.
-private struct CheckInRow: View {
-    let today: HomeContent.CheckInsToday
+/// "How are you right now?": a button for each level, each opening a check-in at it, and when today's last one was.
+private struct CheckInCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let last: HomeContent.LastCheckIn?
+    let checkIn: (Pleasantness) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    title
+                    Spacer(minLength: 0)
+                    lastLine
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                    lastLine
+                }
+            }
+            .padding(.horizontal, 2)
+            // Stacked at the largest text sizes, each dot beside its name, so the names aren't cut off.
+            let isStacked = dynamicTypeSize.isAccessibilitySize
+            let layout = isStacked ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+            layout {
+                ForEach(Pleasantness.allCases, id: \.self) { level in
+                    LevelButton(level: level, isStacked: isStacked) { checkIn(level) }
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(LocalizedStringResource(
+                "home.checkIn.group",
+                defaultValue: "Check in: how are you right now",
+            )))
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 14)
+        .padding(.bottom, 12)
+        .cardSurface(cornerRadius: 20)
+    }
+
+    private var title: some View {
+        Text(LocalizedStringResource("home.checkIn.question", defaultValue: "How are you right now?"))
+            .font(.theme(.headline))
+            .foregroundStyle(.theme(.textPrimary))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private var lastLine: some View {
+        if let last {
+            let level = String(localized: last.pleasantness.label)
+            let time = last.time.formatted(date: .omitted, time: .shortened)
+            Text(LocalizedStringResource("home.checkIn.last", defaultValue: "Last: \(level) · \(time)"))
+                .font(.theme(.caption))
+                .foregroundStyle(.theme(.textTertiary))
+        }
+    }
+}
+
+/// One level on Home's check-in card: its dot over its name, or beside it when the levels are stacked.
+private struct LevelButton: View {
+    let level: Pleasantness
+    let isStacked: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.theme(.accentText))
-                    .frame(width: 40, height: 40)
-                    .background(.theme(.accentTint), in: .rect(cornerRadius: 13))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(LocalizedStringResource("home.checkIn.title", defaultValue: "Check in"))
-                        .font(.theme(.headline))
-                        .foregroundStyle(.theme(.textPrimary))
-                    Text(line)
-                        .font(.theme(.caption))
-                        .foregroundStyle(.theme(.textTertiary))
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.theme(.textTertiary))
-                    .accessibilityHidden(true)
+            let layout = isStacked ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 5))
+            layout {
+                LevelMark(level: level, size: .small)
+                    .frame(width: 22, height: 22)
+                Text(level.label)
+                    .font(.theme(.footnote))
+                    .foregroundStyle(.theme(.textSecondary))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .multilineTextAlignment(.leading)
-            .padding(.vertical, 10)
-            .padding(.leading, 10)
-            .padding(.trailing, 14)
-            .frame(minHeight: 60)
-            .cardSurface(cornerRadius: 18)
-            .contentShape(.rect(cornerRadius: 18))
+            .padding(.horizontal, isStacked ? 14 : 0)
+            .frame(maxWidth: .infinity, minHeight: isStacked ? 52 : 60, alignment: isStacked ? .leading : .center)
+            .background(.theme(.surfaceSunken), in: .rect(cornerRadius: 14))
+            .contentShape(.rect(cornerRadius: 14))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(Text(LocalizedStringResource("home.checkIn.hint", defaultValue: "Opens a check-in")))
-    }
-
-    private var line: LocalizedStringResource {
-        guard let last = today.last else {
-            return LocalizedStringResource("home.checkIn.none", defaultValue: "None yet today")
-        }
-        let time = last.formatted(date: .omitted, time: .shortened)
-        return LocalizedStringResource("home.checkIn.today", defaultValue: "\(today.count) today · last at \(time)")
+        // Read by what the level means, as on the design; Voice Control still answers to the name on the button.
+        .accessibilityLabel(Text(LocalizedStringResource(
+            "home.checkIn.level",
+            defaultValue: "Check in: \(String(localized: level.spokenName))",
+        )))
+        .accessibilityInputLabels([Text(level.label)])
     }
 }
 

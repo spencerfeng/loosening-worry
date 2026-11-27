@@ -66,7 +66,7 @@ struct RootView: View {
             ToolRunView(tool: tool, sessions: SessionStore(context: modelContext))
         }
         .sheet(isPresented: $model.isCheckInPresented, onDismiss: model.screenClosed) {
-            CheckInView {
+            CheckInView(startingAt: model.checkInLevel) {
                 model.logLoopFromCheckIn()
             }
         }
