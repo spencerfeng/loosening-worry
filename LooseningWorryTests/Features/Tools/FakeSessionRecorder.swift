@@ -14,11 +14,17 @@ final class FakeSessionRecorder: SessionRecording {
 
     struct Failed: Error {}
 
-    func record(_ tool: QuickTool, startedAt: Date, duration: Duration, loop: Loop?) throws -> ToolSession {
+    func record(
+        _ tool: QuickTool,
+        startedAt: Date,
+        duration: Duration,
+        loop: Loop?,
+        curious: CuriousRun?,
+    ) throws -> ToolSession {
         if failing {
             throw Failed()
         }
-        let session = ToolSession(tool: tool, startedAt: startedAt, duration: duration, loop: loop)
+        let session = ToolSession(tool: tool, startedAt: startedAt, duration: duration, loop: loop, curious: curious)
         sessions.append(session)
         return session
     }

@@ -5,39 +5,27 @@ import Testing
 @MainActor
 final class ToolRunViewModelTests {
     let start = Date(timeIntervalSince1970: 1_793_000_000)
-    /// Each test gets its own defaults for the prompt rotation, so nothing leaks between tests or into the app.
+    /// Each test gets its own defaults for the remembered lengths, so nothing leaks between tests or into the app.
     private let suiteName = "ToolRunViewModelTests.\(UUID().uuidString)"
-    private let picker: PromptPicker
     private let lengths: ToolLengths
+    let choices: CuriousChoices
     let sessions = FakeSessionRecorder()
+    let voice = FakeCuriousVoice()
 
     init() throws {
-        // Its own prompts, so the tests don't depend on how a reviewer arranges the bundled file. Be kind has some
-        // too, to check that a tool which starts by itself doesn't use up a session.
-        let prompts = try ToolPrompts(json: Data("""
-        {
-          "curious": [
-            { "id": "find", "seconds": 30, "prompts": ["curious.find.1", "curious.find.2"] },
-            { "id": "curious", "seconds": 30, "prompts": ["curious.curious.1", "curious.curious.2"] },
-            { "id": "watch", "seconds": 30, "prompts": ["curious.watch.1", "curious.watch.2"] }
-          ],
-          "beKind": [
-            { "id": "page", "seconds": 30, "prompts": ["curious.find.1", "curious.find.2"] }
-          ]
-        }
-        """.utf8))
         let defaults = try #require(UserDefaults(suiteName: suiteName))
-        picker = PromptPicker(defaults: defaults, prompts: prompts)
         lengths = ToolLengths(defaults: defaults)
+        choices = CuriousChoices(defaults: defaults)
     }
 
-    /// A run of `tool` opened at the start, with the tests' own prompts and stored lengths.
+    /// A run of `tool` opened at the start, with the tests' own stored lengths and a stand-in voice.
     func model(_ tool: QuickTool, loop: Loop? = nil, meeting trigger: OptionChoice? = nil) -> ToolRunViewModel {
         ToolRunViewModel(
             tool: tool,
             now: start,
-            picker: picker,
             lengths: lengths,
+            curious: choices,
+            voice: voice,
             sessions: sessions,
             loop: loop,
             meeting: trigger,
@@ -45,12 +33,11 @@ final class ToolRunViewModelTests {
     }
 
     isolated deinit {
-        picker.defaults.removePersistentDomain(forName: suiteName)
+        lengths.defaults.removePersistentDomain(forName: suiteName)
     }
 
     @Test(arguments: [
-        (QuickTool.curious, Duration.seconds(90)),
-        (.breathe, .seconds(60)),
+        (QuickTool.breathe, Duration.seconds(60)),
         (.noteIt, .seconds(90)),
     ])
     func `a tool opens ready but stopped, with nothing elapsed, for its own length`(tool: QuickTool, length: Duration) {
@@ -68,7 +55,7 @@ final class ToolRunViewModelTests {
     /// The person starts the timer when they're ready, not when the tool opens.
     @Test
     func `the timer waits for Play`() {
-        let model = model(.curious)
+        let model = model(.breathe)
 
         model.tick(now: start.addingTimeInterval(30))
         #expect(model.elapsed == .zero)
@@ -82,18 +69,18 @@ final class ToolRunViewModelTests {
 
     @Test
     func `as time passes, the timer and the progress bar move`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
 
-        model.tick(now: start.addingTimeInterval(36))
+        model.tick(now: start.addingTimeInterval(24))
 
-        #expect(model.elapsed == .seconds(36))
+        #expect(model.elapsed == .seconds(24))
         #expect(model.progress == 0.4)
     }
 
     @Test
     func `pausing stops the timer, and resuming carries on from where it was`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
 
         model.pause(now: start.addingTimeInterval(10))
@@ -127,7 +114,7 @@ final class ToolRunViewModelTests {
 
     @Test
     func `ending early moves to the finish screen and keeps the time spent`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
 
         model.end(now: start.addingTimeInterval(20))
@@ -139,7 +126,7 @@ final class ToolRunViewModelTests {
 
     @Test
     func `the finish screen starts with no answer, and the answer can be changed`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
         #expect(model.outcome == nil)
@@ -168,7 +155,7 @@ final class ToolRunViewModelTests {
 
     @Test(arguments: [ToolOutcome?.none, .lighter, .same])
     func `only feeling heavier suggests another tool`(feeling: ToolOutcome?) {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
 
@@ -181,7 +168,7 @@ final class ToolRunViewModelTests {
 
     @Test
     func `another tool from the finish screen opens fresh, waiting for Play`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
         model.pause(now: start.addingTimeInterval(10))
         model.end(now: start.addingTimeInterval(20))
@@ -204,7 +191,7 @@ final class ToolRunViewModelTests {
     /// A finished run stays finished, whatever plays it again, such as coming back to the app.
     @Test
     func `a finished run can't be played again`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(20))
 
@@ -242,7 +229,7 @@ final class ToolRunViewModelTests {
 
     @Test
     func `a Be kind run opened from the finish screen starts straight away`() {
-        let model = model(.curious)
+        let model = model(.breathe)
         model.end(now: start.addingTimeInterval(20))
         let later = start.addingTimeInterval(100)
 
@@ -253,7 +240,7 @@ final class ToolRunViewModelTests {
     }
 
     /// Leaving the app pauses every tool; coming back carries on only where there's no Play to tap.
-    @Test(arguments: [(QuickTool.curious, true), (.breathe, true), (.noteIt, true), (.beKind, false)])
+    @Test(arguments: [(QuickTool.breathe, true), (.noteIt, true), (.beKind, false)])
     func `after leaving the app, only Be kind carries on by itself`(tool: QuickTool, staysPaused: Bool) {
         let model = model(tool)
         model.play(now: start)
@@ -284,7 +271,7 @@ final class ToolRunViewModelTests {
         model.play(now: start)
         model.tick(now: start.addingTimeInterval(60))
 
-        model.start(.curious, now: start.addingTimeInterval(70))
+        model.start(.noteIt, now: start.addingTimeInterval(70))
 
         #expect(model.finishedOnTime == false)
     }
@@ -300,141 +287,5 @@ final class ToolRunViewModelTests {
         #expect(model.stage == .finished)
         #expect(model.elapsed == .seconds(45))
         #expect(model.finishedOnTime == false)
-    }
-}
-
-/// Get curious's part of the run: its prompts, Back 15 and the motion clock.
-extension ToolRunViewModelTests {
-    @Test
-    func `back 15 moves the time back and carries on from there`() {
-        let model = model(.curious)
-        model.play(now: start)
-
-        model.goBack(now: start.addingTimeInterval(40))
-        #expect(model.elapsed == .seconds(25))
-
-        model.tick(now: start.addingTimeInterval(45))
-        #expect(model.elapsed == .seconds(30))
-    }
-
-    @Test
-    func `back 15 never goes below the start`() {
-        let model = model(.curious)
-        model.play(now: start)
-
-        model.goBack(now: start.addingTimeInterval(10))
-
-        #expect(model.elapsed == .zero)
-    }
-
-    @Test
-    func `back 15 works while paused, and the run stays paused`() {
-        let model = model(.curious)
-        model.play(now: start)
-        model.pause(now: start.addingTimeInterval(40))
-
-        model.goBack(now: start.addingTimeInterval(50))
-        model.tick(now: start.addingTimeInterval(60))
-        #expect(model.isPaused)
-        #expect(model.elapsed == .seconds(25))
-
-        model.play(now: start.addingTimeInterval(60))
-        model.tick(now: start.addingTimeInterval(65))
-        #expect(model.elapsed == .seconds(30))
-    }
-
-    @Test
-    func `back 15 does nothing before Play or after the run is over`() {
-        let model = model(.curious)
-        model.goBack(now: start.addingTimeInterval(10))
-        #expect(model.hasStarted == false)
-        #expect(model.elapsed == .zero)
-
-        model.play(now: start)
-        model.end(now: start.addingTimeInterval(40))
-        model.goBack(now: start.addingTimeInterval(45))
-        #expect(model.stage == .finished)
-        #expect(model.elapsed == .seconds(40))
-    }
-
-    /// The prompt is there from the first frame, so nothing shifts as the tool opens.
-    @Test
-    func `a Get curious run shows its first prompt as soon as it opens`() {
-        let model = model(.curious)
-
-        #expect(model.prompt?.id == "curious.find.1")
-    }
-
-    @Test
-    func `the prompt follows the time`() {
-        let model = model(.curious)
-        model.play(now: start)
-
-        model.tick(now: start.addingTimeInterval(35))
-
-        #expect(model.prompt?.id == "curious.curious.1")
-    }
-
-    /// Opening a tool and closing it without starting doesn't use up the session's wording.
-    @Test
-    func `a session counts once started, so the next run gets the next versions`() {
-        _ = model(.curious)
-        let opened = model(.curious)
-        #expect(opened.prompt?.id == "curious.find.1")
-
-        opened.play(now: start)
-        opened.pause(now: start.addingTimeInterval(5))
-        opened.play(now: start.addingTimeInterval(6))
-
-        #expect(model(.curious).prompt?
-            .id == "curious.find.2")
-    }
-
-    @Test
-    func `a Get curious run opened again from the finish screen gets the next versions`() {
-        let model = model(.curious)
-        model.play(now: start)
-        model.end(now: start.addingTimeInterval(30))
-
-        model.start(.curious, now: start.addingTimeInterval(40))
-
-        #expect(model.prompt?.id == "curious.find.2")
-    }
-
-    @Test
-    func `a tool with no prompts in the file shows none`() {
-        let model = model(.breathe)
-
-        #expect(model.prompt == nil)
-    }
-
-    /// Animations follow a clock of the time spent running, so they stop where they are on pause, carry on from
-    /// there, and don't jump back when Back 15 moves the timer.
-    @Test
-    func `the motion clock counts only time spent running, and Back 15 doesn't rewind it`() {
-        let model = model(.curious)
-        #expect(model.motionTime(at: start.addingTimeInterval(5)) == .zero)
-
-        model.play(now: start)
-        #expect(model.motionTime(at: start.addingTimeInterval(10.5)) == .seconds(10.5))
-
-        model.pause(now: start.addingTimeInterval(12))
-        #expect(model.motionTime(at: start.addingTimeInterval(30)) == .seconds(12))
-
-        model.play(now: start.addingTimeInterval(30))
-        model.goBack(now: start.addingTimeInterval(40))
-        #expect(model.elapsed == .seconds(7))
-        #expect(model.motionTime(at: start.addingTimeInterval(43)) == .seconds(25))
-    }
-
-    /// A paged tool starts by itself, and its view can be rebuilt many times, so only Play uses up a session.
-    @Test
-    func `opening a tool that starts by itself doesn't use up a session`() {
-        let opened = model(.beKind)
-        #expect(opened.hasStarted)
-
-        let next = model(.beKind)
-
-        #expect(next.prompt?.id == "curious.find.1")
     }
 }

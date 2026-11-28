@@ -11,6 +11,13 @@ enum ToolOutcome: String, Codable {
     case lighter, same, heavier
 }
 
+/// What a Get curious run saves beyond the other tools: how long, voice or silent, and how far it got.
+struct CuriousRun: Equatable {
+    let length: SessionLength
+    let silent: Bool
+    let stepsCompleted: Int
+}
+
 /// One run of a tool, with the answer from the finish screen.
 @Model
 final class ToolSession {
@@ -25,6 +32,12 @@ final class ToolSession {
     /// The loop the run responds to: the one just logged, for a tool started from Nice catch, or the one the run saved,
     /// for a tool started from the logger's "Nothing yet".
     var loop: Loop?
+    /// Get curious's length, by `SessionLength` id; `nil` for the other tools. Kept as text like `toolID`.
+    var lengthID: String?
+    /// Whether a Get curious run ended in silent mode, showing its lines with a vibration rather than speaking them.
+    var silent: Bool = false
+    /// How many of Get curious's steps the run reached, to see whether people end early.
+    var stepsCompleted: Int = 0
 
     init(tool: QuickTool) {
         toolID = tool.rawValue
@@ -42,11 +55,22 @@ final class ToolSession {
         set { outcomeID = newValue?.rawValue }
     }
 
+    /// Get curious's length, or `nil` for another tool or a length this version doesn't know.
+    var length: SessionLength? {
+        get { lengthID.flatMap(SessionLength.init(rawValue:)) }
+        set { lengthID = newValue?.rawValue }
+    }
+
     /// A run of `tool` that started at `startedAt` and ran for `duration`, to the nearest second.
-    convenience init(tool: QuickTool, startedAt: Date, duration: Duration, loop: Loop?) {
+    convenience init(tool: QuickTool, startedAt: Date, duration: Duration, loop: Loop?, curious: CuriousRun? = nil) {
         self.init(tool: tool)
         self.startedAt = startedAt
         durationSeconds = Int((duration / .seconds(1)).rounded())
         self.loop = loop
+        if let curious {
+            length = curious.length
+            silent = curious.silent
+            stepsCompleted = curious.stepsCompleted
+        }
     }
 }

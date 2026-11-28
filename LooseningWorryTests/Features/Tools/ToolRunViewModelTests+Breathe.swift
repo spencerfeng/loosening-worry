@@ -12,7 +12,7 @@ extension ToolRunViewModelTests {
         #expect(model.length == .seconds(60))
     }
 
-    @Test(arguments: [QuickTool.curious, .noteIt, .beKind])
+    @Test(arguments: [QuickTool.noteIt, .beKind])
     func `the other tools have no length to choose`(tool: QuickTool) {
         let model = model(tool)
 
@@ -73,7 +73,7 @@ extension ToolRunViewModelTests {
 
     @Test
     func `only Breathe counts breaths`() {
-        let model = model(.curious)
+        let model = model(.noteIt)
 
         #expect(model.breath == nil)
         #expect(model.breathCount == 0)

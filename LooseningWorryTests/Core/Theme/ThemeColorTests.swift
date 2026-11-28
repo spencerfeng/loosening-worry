@@ -53,6 +53,16 @@ struct ThemeColorTests {
         .levelOkayFill: ("A3A09A", "8A8680"),
         .levelGoodFill: ("B08A4E", "CDA86B"),
         .levelGreatFill: ("8A6A3C", "D6BD8F"),
+        // Get curious's stage (ADR 0011). The soft fill and the card are the canvas's
+        // translucent ink and white laid over the stage, made opaque.
+        .stage: ("E6ECE7", "18201B"),
+        .stageInk: ("1F2A23", "E8EEE9"),
+        .stageInkSecondary: ("4E5E53", "A9B8AE"),
+        .stageSoft: ("D8DED9", "2D3430"),
+        .stageCard: ("F8FAF8", "262D29"),
+        .stageIlloOuter: ("CFDCD2", "2B3A30"),
+        .stageIlloInner: ("7FA38B", "5F826C"),
+        .stageRing: ("D9B98A", "D9B98A"),
     ]
 
     @Test

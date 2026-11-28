@@ -37,6 +37,8 @@ targets:
         # CloudKit pushes remote changes silently; this lets SwiftData pick them up in the background.
         UIBackgroundModes:
           - remote-notification
+          # Get curious keeps speaking with the screen locked.
+          - audio
     entitlements:
       path: LooseningWorry/LooseningWorry.entitlements
       properties:

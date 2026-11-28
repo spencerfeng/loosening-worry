@@ -28,8 +28,9 @@ struct ToolRunView: View {
         _model = State(initialValue: ToolRunViewModel(
             tool: tool,
             now: .now,
-            picker: .standard,
             lengths: .standard,
+            curious: .standard,
+            voice: CuriousAudio(),
             sessions: sessions,
             loop: loop,
             meeting: trigger,
@@ -38,16 +39,22 @@ struct ToolRunView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                switch model.stage {
-                case .running: running
-                case .finished:
-                    ToolFinishView(model: model) { close() }
+        Group {
+            if model.tool == .curious {
+                CuriousRunView(model: model) { close() }
+            } else {
+                NavigationStack {
+                    Group {
+                        switch model.stage {
+                        case .choosing, .running: running
+                        case .finished:
+                            ToolFinishView(model: model) { close() }
+                        }
+                    }
+                    .background(.theme(.background))
+                    .navigationBarTitleDisplayMode(.inline)
                 }
             }
-            .background(.theme(.background))
-            .navigationBarTitleDisplayMode(.inline)
         }
         // A soft tap when the time runs out; End is the person's own doing, so it needs none.
         .sensoryFeedback(.impact(weight: .light), trigger: model.stage) { _, stage in
@@ -162,47 +169,24 @@ private struct ToolBody: View {
 
     var body: some View {
         switch model.tool {
-        case .curious: CuriousView(model: model)
         case .breathe: BreatheView(model: model)
         case .noteIt: NoteItView(model: model)
         case .beKind: BeKindView(model: model, store: PhraseStore(context: modelContext))
+        // Get curious runs on its own stage (`CuriousRunView`), never in this shell.
+        case .curious: EmptyView()
         }
     }
 }
 
-/// A timed tool's own button left of Play: Get curious's Back 15, Breathe's length. Each tool adds its own here as
-/// it's built.
+/// A timed tool's own button left of Play: Breathe's length.
 private struct ToolSideControl: View {
     let model: ToolRunViewModel
 
     var body: some View {
         switch model.tool {
-        case .curious: BackButton(model: model)
         case .breathe: LengthMenu(model: model)
-        case .noteIt, .beKind: EmptyView()
+        case .curious, .noteIt, .beKind: EmptyView()
         }
-    }
-}
-
-/// Back 15, for a prompt missed or read too fast.
-private struct BackButton: View {
-    let model: ToolRunViewModel
-
-    var body: some View {
-        Button {
-            model.goBack(now: .now)
-        } label: {
-            Image(systemName: "gobackward.15")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(.theme(.textPrimary))
-                .frame(width: 48, height: 48)
-                .background(.theme(.surfaceSunken), in: .circle)
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .disabled(!model.hasStarted)
-        .opacity(model.hasStarted ? 1 : 0.4)
-        .accessibilityLabel(Text(LocalizedStringResource("tool.back15", defaultValue: "Back 15 seconds")))
     }
 }
 

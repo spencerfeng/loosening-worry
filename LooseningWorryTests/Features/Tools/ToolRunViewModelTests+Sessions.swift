@@ -6,13 +6,13 @@ import Testing
 extension ToolRunViewModelTests {
     @Test
     func `a started run is saved as it ends, with its tool, start and length`() throws {
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.play(now: start.addingTimeInterval(5))
 
         model.end(now: start.addingTimeInterval(65))
 
         let session = try #require(sessions.sessions.only)
-        #expect(session.tool == .curious)
+        #expect(session.tool == .noteIt)
         #expect(session.startedAt == start.addingTimeInterval(5))
         #expect(session.durationSeconds == 60)
     }
@@ -30,7 +30,7 @@ extension ToolRunViewModelTests {
     /// Ending before starting isn't a session; nor is closing, which never reaches the finish screen.
     @Test
     func `a run ended before it started saves nothing`() {
-        let model = model(.curious)
+        let model = model(.noteIt)
 
         model.end(now: start.addingTimeInterval(10))
 
@@ -54,7 +54,7 @@ extension ToolRunViewModelTests {
 
     @Test
     func `the feeling answered is saved with the session, and changing it updates it`() {
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
 
@@ -66,7 +66,7 @@ extension ToolRunViewModelTests {
 
     @Test
     func `another tool from the finish screen is saved as its own session`() {
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
         model.choose(.heavier)
@@ -76,7 +76,7 @@ extension ToolRunViewModelTests {
         model.end(now: start.addingTimeInterval(70))
         model.choose(.lighter)
 
-        #expect(sessions.sessions.map(\.tool) == [.curious, .breathe])
+        #expect(sessions.sessions.map(\.tool) == [.noteIt, .breathe])
         #expect(sessions.sessions.map(\.outcome) == [.heavier, .lighter])
     }
 
@@ -87,7 +87,7 @@ extension ToolRunViewModelTests {
             behavior: OptionChoice(.overthought, label: "Overthought it"),
             result: OptionChoice(.moreWorry, label: "More worry"),
         )
-        let model = model(.curious, loop: loop)
+        let model = model(.noteIt, loop: loop)
         model.play(now: start)
 
         model.end(now: start.addingTimeInterval(30))
@@ -99,7 +99,7 @@ extension ToolRunViewModelTests {
     @Test
     func `a session that couldn't be saved is marked, and the finish screen still works`() {
         sessions.failing = true
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.play(now: start)
 
         model.end(now: start.addingTimeInterval(30))
@@ -114,7 +114,7 @@ extension ToolRunViewModelTests {
     @Test
     func `an answer that couldn't be saved is told apart from the session`() {
         sessions.failingOutcome = true
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
 
@@ -124,22 +124,10 @@ extension ToolRunViewModelTests {
         #expect(model.saveFailure == .outcome)
     }
 
-    /// The time actually spent, which Back 15 doesn't take away from.
-    @Test
-    func `a session lasts the time spent running, whatever Back 15 did`() {
-        let model = model(.curious)
-        model.play(now: start)
-        model.goBack(now: start.addingTimeInterval(40))
-
-        model.end(now: start.addingTimeInterval(50))
-
-        #expect(sessions.sessions.map(\.durationSeconds) == [50])
-    }
-
     @Test
     func `another tool starts with no failure shown`() {
         sessions.failing = true
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
 
@@ -150,7 +138,7 @@ extension ToolRunViewModelTests {
 
     @Test
     func `an answer with no session saved is kept on screen only`() {
-        let model = model(.curious)
+        let model = model(.noteIt)
         model.end(now: start.addingTimeInterval(10))
 
         model.choose(.same)
@@ -168,7 +156,7 @@ extension ToolRunViewModelTests {
             behavior: OptionChoice(.overthought, label: "Overthought it"),
             result: OptionChoice(.moreWorry, label: "More worry"),
         )
-        let model = model(.curious, loop: loop)
+        let model = model(.noteIt, loop: loop)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
 

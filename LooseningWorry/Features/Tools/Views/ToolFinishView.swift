@@ -124,7 +124,7 @@ struct ToolFinishView: View {
 }
 
 /// The loop a run from the logger's "Nothing yet" saved: the trigger, the tool, and how it left the person.
-private struct SavedLoopCard: View {
+struct SavedLoopCard: View {
     let loop: Loop
 
     var body: some View {
@@ -143,10 +143,35 @@ private struct SavedLoopCard: View {
 
 /// Lighter, About the same, Heavier: one choice, which can be changed. Side by side, or stacked as rows at
 /// accessibility sizes so the words aren't broken.
-private struct OutcomePicker: View {
+struct OutcomePicker: View {
+    /// The picker's colors and face: the app's own, or Get curious's quieter ones on its stage.
+    struct Style {
+        var fill = Theme.ColorRole.surface
+        var ink = Theme.ColorRole.textPrimary
+        var chosenFill = Theme.ColorRole.accent
+        var chosenInk = Theme.ColorRole.textOnAccent
+        /// The outline of an answer not chosen; `nil` for none.
+        var border: Theme.ColorRole? = .borderSubtle
+        var faceSize: CGFloat = 40
+        var faceLine: CGFloat = 2.4
+
+        static let standard = Style()
+        /// Sage fills and stage ink, smaller and finer faces, no outline.
+        static let stage = Style(
+            fill: .stageSoft,
+            ink: .stageInk,
+            chosenFill: .stageInk,
+            chosenInk: .stage,
+            border: nil,
+            faceSize: 32,
+            faceLine: 2,
+        )
+    }
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let outcome: ToolOutcome?
+    var style = Style.standard
     let choose: (ToolOutcome) -> Void
 
     var body: some View {
@@ -161,8 +186,8 @@ private struct OutcomePicker: View {
                 } label: {
                     face {
                         FeelingFace(feeling: option)
-                            .stroke(style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
-                            .frame(width: 40, height: 40)
+                            .stroke(style: StrokeStyle(lineWidth: style.faceLine, lineCap: .round))
+                            .frame(width: style.faceSize, height: style.faceSize)
                             .accessibilityHidden(true)
                         Text(option.label)
                             .font(.theme(.callout))
@@ -171,13 +196,15 @@ private struct OutcomePicker: View {
                             Spacer(minLength: 0)
                         }
                     }
-                    .foregroundStyle(.theme(isChosen ? .textOnAccent : .textPrimary))
+                    .foregroundStyle(.theme(isChosen ? style.chosenInk : style.ink))
                     .padding(.vertical, 12)
                     .padding(.horizontal, isStacked ? 16 : 6)
                     .frame(maxWidth: .infinity, minHeight: isStacked ? 64 : 120)
-                    .background(.theme(isChosen ? .accent : .surface), in: .rect(cornerRadius: 20))
+                    .background(.theme(isChosen ? style.chosenFill : style.fill), in: .rect(cornerRadius: 20))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 20).strokeBorder(.theme(isChosen ? .accent : .borderSubtle))
+                        if let border = isChosen ? style.chosenFill : style.border {
+                            RoundedRectangle(cornerRadius: 20).strokeBorder(.theme(border))
+                        }
                     }
                     .scaleEffect(isChosen ? 1.04 : 1)
                     .contentShape(.rect(cornerRadius: 20))

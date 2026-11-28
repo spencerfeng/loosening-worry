@@ -32,4 +32,13 @@ struct LighterTally: Equatable {
             defaultValue: "**\(name)** has left you lighter **\(lighter)\u{00A0}of\u{00A0}\(total)** times.",
         ))
     }
+
+    /// Get curious's own line: "Getting curious felt lighter **5 of your last 7** times.", the count in bold. "times"
+    /// is a plural on the total, written by hand in the catalog.
+    var curiousSentence: AttributedString {
+        AttributedString(localized: LocalizedStringResource(
+            "tool.curious.finish.lighterTally",
+            defaultValue: "Getting curious felt lighter **\(lighter) of your last\u{00A0}\(total)** times.",
+        ))
+    }
 }

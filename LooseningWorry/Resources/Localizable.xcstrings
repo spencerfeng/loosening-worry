@@ -1,12 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Add your own" : {
-
-    },
-    "All done" : {
-
-    },
+    "Add your own" : {},
+    "All done" : {},
     "area.family" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -304,12 +300,8 @@
         }
       }
     },
-    "Choose below" : {
-
-    },
-    "Closed" : {
-
-    },
+    "Choose below" : {},
+    "Closed" : {},
     "edit.add.cancel" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -937,9 +929,7 @@
         }
       }
     },
-    "Home" : {
-
-    },
+    "Home" : {},
     "home.banner.choose" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1226,9 +1216,7 @@
         }
       }
     },
-    "Insights" : {
-
-    },
+    "Insights" : {},
     "insights.busiest" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2047,9 +2035,7 @@
         }
       }
     },
-    "Learn" : {
-
-    },
+    "Learn" : {},
     "learn.minutes" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2446,9 +2432,7 @@
         }
       }
     },
-    "Log a loop" : {
-
-    },
+    "Log a loop" : {},
     "log.addOwn.notSaved" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3532,9 +3516,7 @@
         }
       }
     },
-    "Not answered yet" : {
-
-    },
+    "Not answered yet" : {},
     "onboarding.continue" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3931,9 +3913,7 @@
         }
       }
     },
-    "Open" : {
-
-    },
+    "Open" : {},
     "option.addOwn.add" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -5571,17 +5551,6 @@
         }
       }
     },
-    "tool.back15" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Back 15 seconds"
-          }
-        }
-      }
-    },
     "tool.beKind.back" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6088,6 +6057,291 @@
         }
       }
     },
+    "tool.close" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "tool.curious.again" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do it again"
+          }
+        }
+      }
+    },
+    "tool.curious.begin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Begin"
+          }
+        }
+      }
+    },
+    "tool.curious.end" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "End session"
+          }
+        }
+      }
+    },
+    "tool.curious.finish" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish"
+          }
+        }
+      }
+    },
+    "tool.curious.finish.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compared with when you started."
+          }
+        }
+      }
+    },
+    "tool.curious.finish.heavier" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Some moments are just hard. That's okay. A minute of breathing might help next."
+          }
+        }
+      }
+    },
+    "tool.curious.finish.lighter" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That's curiosity at work: looking at the feeling felt better than worrying about it."
+          }
+        }
+      }
+    },
+    "tool.curious.finish.lighterTally" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Getting curious felt lighter **%1$lld of your last %2$lld** %#@times@."
+          },
+          "substitutions" : {
+            "times" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "time"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "times"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tool.curious.finish.same" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That's fine. Looking without fighting is the practice, and it gets easier."
+          }
+        }
+      }
+    },
+    "tool.curious.header" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quick tool · %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "tool.curious.length.full" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Full"
+          }
+        }
+      }
+    },
+    "tool.curious.length.full.time" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "3 min"
+          }
+        }
+      }
+    },
+    "tool.curious.length.short" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Short"
+          }
+        }
+      }
+    },
+    "tool.curious.length.short.time" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "90 sec"
+          }
+        }
+      }
+    },
+    "tool.curious.line.1" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You noticed the worry. That's the hardest part."
+          }
+        }
+      }
+    },
+    "tool.curious.line.2" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you like, close your eyes and take one slow breath."
+          }
+        }
+      }
+    },
+    "tool.curious.line.3" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Notice the feeling under the worry. Where is it in your body?"
+          }
+        }
+      }
+    },
+    "tool.curious.line.4" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How big is it? Where are its edges?"
+          }
+        }
+      }
+    },
+    "tool.curious.line.5" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Is it tight or loose? Warm or cool?"
+          }
+        }
+      }
+    },
+    "tool.curious.line.6" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Is it moving, or staying still?"
+          }
+        }
+      }
+    },
+    "tool.curious.line.7" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let your breath soften around it. Does it shift at all?"
+          }
+        }
+      }
+    },
+    "tool.curious.line.8" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quietly say to yourself: hmm, interesting."
+          }
+        }
+      }
+    },
+    "tool.curious.line.9" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whatever it's doing now is okay. You can let it be."
+          }
+        }
+      }
+    },
     "tool.curious.name" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6095,6 +6349,149 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Get curious"
+          }
+        }
+      }
+    },
+    "tool.curious.next" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next step"
+          }
+        }
+      }
+    },
+    "tool.curious.previous" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Previous step"
+          }
+        }
+      }
+    },
+    "tool.curious.putIntoWords" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Put it into words"
+          }
+        }
+      }
+    },
+    "tool.curious.putIntoWords.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Note what you noticed, in a line or two"
+          }
+        }
+      }
+    },
+    "tool.curious.quickTool" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quick tool"
+          }
+        }
+      }
+    },
+    "tool.curious.silentNote" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Silent · your phone vibrates at each new step"
+          }
+        }
+      }
+    },
+    "tool.curious.silentOn" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Voice on. Switch to silent"
+          }
+        }
+      }
+    },
+    "tool.curious.start.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Look at the feeling itself, not the story about it. Best with headphones and your eyes closed."
+          }
+        }
+      }
+    },
+    "tool.curious.start.silent" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Silent: read along, vibrates each step"
+          }
+        }
+      }
+    },
+    "tool.curious.start.voice" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With voice"
+          }
+        }
+      }
+    },
+    "tool.curious.stepOf" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld, %3$@ left"
+          }
+        }
+      }
+    },
+    "tool.curious.timeLeft" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ left"
+          }
+        }
+      }
+    },
+    "tool.curious.voiceOn" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Silent mode on. Turn voice on"
           }
         }
       }
@@ -6666,149 +7063,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Pause"
-          }
-        }
-      }
-    },
-    "tool.prompt.announcement" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.curious.1.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Is it tight or loose? Warm or cool? Moving or still? Just notice, like a scientist."
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.curious.1.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hmm… what is this feeling?"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.curious.2.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Heavy or light? Sharp or dull? Big or small? There's no right answer."
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.curious.2.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hmm… what's it like?"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.find.1.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Scan from your head to your feet. Where do you feel the worry most?"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.find.1.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hmm… where is it?"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.find.2.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Chest, stomach, throat, shoulders? Notice where it sits, just as it is."
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.find.2.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hmm… where do you feel it?"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.watch.1.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Stronger, weaker, moving? Watch it, and let it do whatever it does."
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.watch.1.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hmm… is it changing?"
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.watch.2.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Keep looking with curiosity. Notice how it feels to watch it, rather than worry."
-          }
-        }
-      }
-    },
-    "tool.prompt.curious.watch.2.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hmm… what happens if you stay with it?"
           }
         }
       }

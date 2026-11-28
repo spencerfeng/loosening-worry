@@ -5,7 +5,13 @@ import SwiftData
 @MainActor
 protocol SessionRecording {
     @discardableResult
-    func record(_ tool: QuickTool, startedAt: Date, duration: Duration, loop: Loop?) throws -> ToolSession
+    func record(
+        _ tool: QuickTool,
+        startedAt: Date,
+        duration: Duration,
+        loop: Loop?,
+        curious: CuriousRun?,
+    ) throws -> ToolSession
     func setOutcome(_ outcome: ToolOutcome, on session: ToolSession) throws
     /// The answer to "How do you feel now?" after each run of `tool`; `nil` for a run left unanswered.
     func outcomes(for tool: QuickTool) throws -> [ToolOutcome?]
@@ -22,9 +28,15 @@ struct SessionStore: SessionRecording {
     /// the run brings, for a tool started from the logger's "Nothing yet". If saving fails the session is taken out
     /// again, and so is a new loop, so neither is saved later by mistake.
     @discardableResult
-    func record(_ tool: QuickTool, startedAt: Date, duration: Duration, loop: Loop?) throws -> ToolSession {
+    func record(
+        _ tool: QuickTool,
+        startedAt: Date,
+        duration: Duration,
+        loop: Loop?,
+        curious: CuriousRun?,
+    ) throws -> ToolSession {
         let isNewLoop = loop.map { $0.modelContext == nil } ?? false
-        let session = ToolSession(tool: tool, startedAt: startedAt, duration: duration, loop: loop)
+        let session = ToolSession(tool: tool, startedAt: startedAt, duration: duration, loop: loop, curious: curious)
         context.insert(session)
         do {
             try context.save()

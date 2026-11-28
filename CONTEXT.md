@@ -7,7 +7,9 @@ Domain language for the app. The design source is the "Loosening Worry — App M
 
 - **Tool**: a short guided exercise someone can start any time worry shows up. Four exist: Get curious,
   Breathe, Note it and Be kind. Each tool is shown in one hue from the theme (see ADR 0001), but the
-  hue is not the tool's identity.
+  hue is not the tool's identity. Get curious is spoken in steps on its own sage stage: a start screen (Short or Full,
+  voice or silent), then one line at a time, each a clip and a pause, shown as a caption, then its finish screen (see
+  ADR 0011).
 - **Check-in**: a short record of how the person feels right now, started from Home's check-in card ("How are you right
   now?", under the Log banner), whose buttons for each level open it with that level picked, or from the reminder after
   the course. One sheet over Home, which never scrolls at standard text sizes: how it feels, on five levels (Awful, Bad,

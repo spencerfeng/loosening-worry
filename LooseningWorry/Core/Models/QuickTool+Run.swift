@@ -7,6 +7,9 @@ enum ToolPacing {
     /// Paced by the person's own taps: the first one starts the time, shown in the header, and the length is a target
     /// the run carries on past until End.
     case counted
+    /// Played step by step, each a line and a pause, chosen Short or Full on a start screen first; the run ends after
+    /// the last step.
+    case stepped
     /// Paced by the person turning pages: no time is shown, and the run ends on Finish or End.
     case paged
 }
@@ -14,23 +17,24 @@ enum ToolPacing {
 extension QuickTool {
     var pacing: ToolPacing {
         switch self {
-        case .curious, .breathe: .timed
+        case .curious: .stepped
+        case .breathe: .timed
         case .noteIt: .counted
         case .beKind: .paged
         }
     }
 
-    /// The lengths a person can choose between, first the one a run starts at: Breathe can run longer; the others
-    /// have the one length, and a paged tool none.
+    /// The lengths a person can choose between, first the one a run starts at: Breathe can run longer, and Note it has
+    /// the one length. Get curious's are Short and Full, by steps, and a paged tool has none.
     var lengthOptions: [Duration] {
         switch self {
         case .breathe: [.seconds(60), .seconds(180), .seconds(300)]
-        case .curious, .noteIt: [.seconds(90)]
-        case .beKind: []
+        case .noteIt: [.seconds(90)]
+        case .curious, .beKind: []
         }
     }
 
-    /// How long a run is meant to last unless the person chooses otherwise; a paged tool has no length.
+    /// How long a run is meant to last unless the person chooses otherwise; a stepped or paged tool has no length.
     var length: Duration? {
         lengthOptions.first
     }

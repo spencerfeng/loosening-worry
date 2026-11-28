@@ -55,6 +55,11 @@ extension Theme {
         /// toward
         /// its end of the scale. Shapes only, with no text on them (ADR 0010).
         case levelAwfulFill, levelBadFill, levelOkayFill, levelGoodFill, levelGreatFill
+        /// Get curious's calm full-screen stage, a sage ground with its own inks; `stageSoft` is the quiet fill of its
+        /// round buttons and unpicked choices, `stageCard` its cards, and the three illustration colors carry no text
+        /// (ADR 0011).
+        case stage, stageInk, stageInkSecondary, stageSoft, stageCard
+        case stageIlloOuter, stageIlloInner, stageRing
 
         var resource: ColorResource {
             switch self {
@@ -101,6 +106,14 @@ extension Theme {
             case .levelOkayFill: .levelOkayFill
             case .levelGoodFill: .levelGoodFill
             case .levelGreatFill: .levelGreatFill
+            case .stage: .stage
+            case .stageInk: .stageInk
+            case .stageInkSecondary: .stageInkSecondary
+            case .stageSoft: .stageSoft
+            case .stageCard: .stageCard
+            case .stageIlloOuter: .stageIlloOuter
+            case .stageIlloInner: .stageIlloInner
+            case .stageRing: .stageRing
             }
         }
     }

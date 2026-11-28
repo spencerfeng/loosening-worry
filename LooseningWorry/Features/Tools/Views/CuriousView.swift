@@ -1,153 +1,225 @@
 import SwiftUI
 
-/// Get curious: violet rings that pulse gently while it runs, and the prompt for the stage the time
-/// is in. Nothing moves as the prompts change: the words keep the height of the session's longest prompt.
-struct CuriousView: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
+/// Get curious, full screen on its calm sage stage: the start screen, the session, then the finish screen.
+struct CuriousRunView: View {
     let model: ToolRunViewModel
+    let close: () -> Void
 
     var body: some View {
-        // Centered when it fits; at large text sizes the prompt scrolls rather than being cut off.
-        GeometryReader { proxy in
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+        Group {
+            switch model.stage {
+            case .choosing: CuriousStartView(model: model, close: close)
+            case .running: CuriousSessionView(model: model)
+            case .finished: CuriousFinishView(model: model, close: close)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
-        // A new stage's prompt is read out, since it changes without the person doing anything.
-        .onChange(of: prompt.id) {
-            let title = String(localized: prompt.title)
-            let detail = String(localized: prompt.detail)
-            AccessibilityNotification.Announcement(String(localized: LocalizedStringResource(
-                "tool.prompt.announcement",
-                defaultValue: "\(title) \(detail)",
-            ))).post()
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.theme(.stage))
+        .foregroundStyle(.theme(.stageInk))
     }
+}
 
-    private var content: some View {
-        VStack(spacing: 36) {
-            CuriousRings(isRunning: model.hasStarted && !model.isPaused) { model.motionTime(at: $0) }
-                // Smaller at accessibility sizes, leaving the room to the words.
-                .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? 160 : 260)
-            ZStack(alignment: .top) {
-                // Every prompt of the session, unseen, so the space is the longest one's from the start.
-                ForEach(prompts, id: \.id) { prompt in
-                    PromptWords(prompt: prompt)
-                        .hidden()
-                        .accessibilityHidden(true)
+// MARK: - Start
+
+/// Short or Full, voice or silent, then Begin. Both are kept for next time.
+struct CuriousStartView: View {
+    let model: ToolRunViewModel
+    let close: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                CuriousRoundButton(
+                    systemImage: "xmark",
+                    label: LocalizedStringResource("tool.close", defaultValue: "Close"),
+                ) {
+                    close()
                 }
-                PromptWords(prompt: prompt)
-                    .id(prompt.id)
-                    .transition(.opacity)
             }
-            .animation(.easeInOut(duration: 0.6), value: prompt.id)
-        }
-        .padding(24)
-    }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
 
-    /// The stage's prompt, or the mockup's prompt if the prompts file couldn't be read, so the tool still guides.
-    private var prompt: ToolPrompt {
-        model.prompt ?? Self.fallback
-    }
+            CuriousArt(isMoving: true)
+                .frame(maxWidth: 230, maxHeight: 230)
+                .frame(maxHeight: .infinity)
 
-    private var prompts: [ToolPrompt] {
-        model.prompts.isEmpty ? [Self.fallback] : model.prompts
-    }
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(LocalizedStringResource("tool.curious.quickTool", defaultValue: "Quick tool"))
+                        .font(.theme(.subheadline))
+                        .foregroundStyle(.theme(.stageInkSecondary))
+                    Text(QuickTool.curious.name)
+                        .font(.theme(.title))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(LocalizedStringResource(
+                        "tool.curious.start.detail",
+                        defaultValue: """
+                        Look at the feeling itself, not the story about it. Best with headphones and your eyes closed.
+                        """,
+                    ))
+                    .font(.theme(.body))
+                    .foregroundStyle(.theme(.stageInkSecondary))
+                    .fixedSize(horizontal: false, vertical: true)
+                }
 
-    private static let fallback = ToolPrompt(id: "curious.curious.1")
-        ?? { preconditionFailure("Get curious's fallback prompt has no words") }()
-}
-
-/// A prompt's line and its guiding sentence.
-private struct PromptWords: View {
-    let prompt: ToolPrompt
-
-    var body: some View {
-        VStack(spacing: 12) {
-            Text(prompt.title)
-                .font(.theme(.title))
-                .foregroundStyle(.theme(.textPrimary))
-                .accessibilityAddTraits(.isHeader)
-            Text(prompt.detail)
-                .font(.theme(.body))
-                .foregroundStyle(.theme(.textSecondary))
-                .lineSpacing(4)
-                .frame(maxWidth: 310)
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// The design's rings: three violet circles and two small orbs. The design's progress ring is left out, since the bar
-/// below already shows the time and a second one drew the eye from the prompt. While the time runs the circles pulse
-/// slowly and the orbs travel round them; both follow the run's own time, so on pause they stop where they are and
-/// carry on from there. Under Reduce Motion everything stays still. Decoration, so VoiceOver skips it.
-private struct CuriousRings: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    let isRunning: Bool
-    /// The run's time at a moment, which the motion follows.
-    let time: (Date) -> Duration
-
-    var body: some View {
-        // Drawn on the design's 260-point grid, then scaled to fit.
-        GeometryReader { proxy in
-            let scale = min(proxy.size.width, proxy.size.height) / 260
-            TimelineView(.animation(paused: !isRunning || reduceMotion)) { context in
-                let seconds = reduceMotion ? 0 : time(context.date) / .seconds(1)
-                let pulse = (1 - cos(seconds / Self.breath * 2 * .pi)) / 2
-                ZStack {
-                    Circle().fill(.theme(.violetTint))
-                        .frame(width: 196 * scale, height: 196 * scale)
-                        .scaleEffect(1 + 0.04 * pulse)
-                    Circle().fill(.theme(.violetStrong).opacity(0.22))
-                        .frame(width: 140 * scale, height: 140 * scale)
-                        .scaleEffect(1 + 0.06 * pulse)
-                    Circle().fill(.theme(.violetStrong))
-                        .frame(width: 84 * scale, height: 84 * scale)
-                        .scaleEffect(1 + 0.08 * pulse)
-                    ForEach(Self.orbs, id: \.size) { orb in
-                        let angle = orb.startAngle + seconds / Self.lap * 2 * .pi
-                        Circle().fill(.theme(orb.color))
-                            .frame(width: orb.size * scale, height: orb.size * scale)
-                            .offset(x: cos(angle) * orb.radius * scale, y: sin(angle) * orb.radius * scale)
+                HStack(spacing: 10) {
+                    ForEach(SessionLength.allCases, id: \.self) { length in
+                        LengthChoice(length: length, isChosen: model.curiousLength == length) {
+                            model.chooseCuriousLength(length)
+                        }
                     }
                 }
+
+                Button {
+                    model.chooseSilent(!model.isSilent)
+                } label: {
+                    Label {
+                        Text(model.isSilent
+                            ? LocalizedStringResource(
+                                "tool.curious.start.silent",
+                                defaultValue: "Silent: read along, vibrates each step",
+                            )
+                            : LocalizedStringResource("tool.curious.start.voice", defaultValue: "With voice"))
+                    } icon: {
+                        Image(systemName: model.isSilent ? "speaker.slash" : "speaker.wave.2")
+                    }
+                    .font(.theme(.callout))
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(.theme(.stageSoft), in: .capsule)
+                    .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(model.isSilent ? .isSelected : [])
+
+                Button {
+                    model.begin(now: .now)
+                } label: {
+                    Label {
+                        Text(LocalizedStringResource("tool.curious.begin", defaultValue: "Begin"))
+                    } icon: {
+                        Image(systemName: "play.fill")
+                    }
+                    .font(.theme(.headline))
+                    .foregroundStyle(.theme(.textOnAccent))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(.theme(.accent), in: .capsule)
+                    .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+        }
+    }
+}
+
+/// "Short, 90 sec" or "Full, 3 min", one picked.
+private struct LengthChoice: View {
+    let length: SessionLength
+    let isChosen: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(length.name)
+                    .font(.theme(.headline))
+                Text(length.duration)
+                    .font(.theme(.caption))
+                    .opacity(0.8)
+            }
+            .foregroundStyle(.theme(isChosen ? .stage : .stageInk))
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(.theme(isChosen ? .stageInk : .stageSoft), in: .rect(cornerRadius: 18))
+            .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+}
+
+extension SessionLength {
+    var name: LocalizedStringResource {
+        switch self {
+        case .short: LocalizedStringResource("tool.curious.length.short", defaultValue: "Short")
+        case .full: LocalizedStringResource("tool.curious.length.full", defaultValue: "Full")
+        }
+    }
+
+    /// "90 sec" or "3 min"; the time each runs is about this.
+    var duration: LocalizedStringResource {
+        switch self {
+        case .short: LocalizedStringResource("tool.curious.length.short.time", defaultValue: "90 sec")
+        case .full: LocalizedStringResource("tool.curious.length.full.time", defaultValue: "3 min")
+        }
+    }
+}
+
+/// A round button on the stage: Close, the speaker, End, previous and next.
+struct CuriousRoundButton: View {
+    let systemImage: String
+    let label: LocalizedStringResource
+    var size: CGFloat = 44
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: size > 44 ? 20 : 16, weight: .bold))
+                .frame(width: size, height: size)
+                .background(.theme(.stageSoft), in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+/// The one quiet illustration: two soft circles and a faint closed ring, slowly breathing while the session plays.
+/// Still under Reduce Motion. Decoration, so VoiceOver skips it.
+struct CuriousArt: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let isMoving: Bool
+
+    var body: some View {
+        TimelineView(.animation(paused: !isMoving || reduceMotion)) { context in
+            let phase = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate / Self.breath * 2 * .pi
+            let scale = 0.96 + 0.04 * (1 - cos(phase)) / 2
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
+                ZStack {
+                    Circle()
+                        .stroke(.theme(.stageRing).opacity(0.5), lineWidth: max(side / 66, 1.5))
+                        .frame(width: side * 0.8, height: side * 0.8)
+                    Circle().fill(.theme(.stageIlloOuter))
+                        .frame(width: side * 0.62, height: side * 0.62)
+                    Circle().fill(.theme(.stageIlloInner))
+                        .frame(width: side * 0.3, height: side * 0.3)
+                }
                 .frame(width: proxy.size.width, height: proxy.size.height)
+                .scaleEffect(scale)
             }
         }
-        .frame(maxWidth: 260, maxHeight: 260)
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
     }
 
-    /// Seconds for the circles to swell and settle, like a slow breath.
-    private static let breath = 6.0
-    /// Seconds for an orb to travel once round.
-    private static let lap = 45.0
-
-    private struct Orb {
-        let size: CGFloat
-        let color: Theme.ColorRole
-        /// From the center, on the design's grid.
-        let radius: CGFloat
-        /// Where the design places it, in radians clockwise from the right.
-        let startAngle: Double
-    }
-
-    /// The design's amber orb top right and green orb bottom left, each on its own path round the circles.
-    private static let orbs = [
-        Orb(size: 28, color: .amberStrong, radius: 89, startAngle: atan2(-60, 66)),
-        Orb(size: 20, color: .greenStrong, radius: 95, startAngle: atan2(66, -68)),
-    ]
+    /// Seconds for one slow swell and settle.
+    private static let breath = 8.0
 }
 
 #if DEBUG
-    #Preview {
-        CuriousView(model: .preview(.curious))
+    #Preview("Start") {
+        CuriousRunView(model: .preview(.curious)) {}
+    }
+
+    #Preview("Session") {
+        let model = ToolRunViewModel.preview(.curious)
+        model.begin(now: .now)
+        return CuriousRunView(model: model) {}
     }
 #endif

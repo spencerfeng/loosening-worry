@@ -1,0 +1,143 @@
+import AVFoundation
+import os
+import UIKit
+
+/// Get curious's voice: the bundled clips, played through an audio engine that runs for the whole session, so the
+/// quiet between lines keeps the app awake with the screen locked. It plays with the ring switch on silent, as the
+/// person started it, and pauses another app's audio until the session is over. Silent mode's light vibration comes
+/// from here too.
+@MainActor
+final class CuriousAudio: CuriousVoice {
+    private let engine = AVAudioEngine()
+    private let node = AVAudioPlayerNode()
+    private var files: [String: AVAudioFile] = [:]
+    private let haptics = UIImpactFeedbackGenerator(style: .light)
+    private var interrupted: (@MainActor () -> Void)?
+    private var observers: [any NSObjectProtocol] = []
+
+    init() {
+        engine.attach(node)
+        let center = NotificationCenter.default
+        let session = AVAudioSession.sharedInstance()
+        observers = [
+            center
+                .addObserver(
+                    forName: AVAudioSession.interruptionNotification,
+                    object: session,
+                    queue: .main,
+                ) { [weak self] note in
+                    let began = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
+                        == AVAudioSession.InterruptionType.began.rawValue
+                    if began {
+                        MainActor.assumeIsolated { self?.interrupted?() }
+                    }
+                },
+            center
+                .addObserver(
+                    forName: AVAudioSession.routeChangeNotification,
+                    object: session,
+                    queue: .main,
+                ) { [weak self] note in
+                    // Headphones unplugged: pause rather than carry on out loud.
+                    let unplugged = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
+                        == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+                    if unplugged {
+                        MainActor.assumeIsolated { self?.interrupted?() }
+                    }
+                },
+        ]
+    }
+
+    isolated deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
+
+    func length(of clip: String) -> Duration {
+        guard let file = file(clip) else { return .zero }
+        return .seconds(Double(file.length) / file.processingFormat.sampleRate)
+    }
+
+    var isActive: Bool {
+        engine.isRunning
+    }
+
+    func prepare() {
+        guard let file = file("curious_01") else { return }
+        _ = start(with: file.processingFormat)
+    }
+
+    func play(_ clip: String) {
+        guard let file = file(clip), start(with: file.processingFormat) else { return }
+        node.stop()
+        node.scheduleFile(file, at: nil)
+        node.play()
+    }
+
+    func pause() {
+        node.pause()
+    }
+
+    func resume() {
+        guard engine.isRunning || (try? engine.start()) != nil else { return }
+        node.play()
+    }
+
+    func stop() {
+        node.stop()
+    }
+
+    func vibrate() {
+        haptics.impactOccurred()
+    }
+
+    func release() {
+        node.stop()
+        engine.stop()
+        do {
+            try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        } catch {
+            Self.logger.error("Couldn't hand the audio back: \(error)")
+        }
+    }
+
+    func onInterruption(_ handler: @escaping @MainActor () -> Void) {
+        interrupted = handler
+    }
+
+    /// Takes the audio for the session the first time a line plays, then keeps the engine running between lines.
+    private func start(with format: AVAudioFormat) -> Bool {
+        if engine.isRunning {
+            return true
+        }
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+            try AVAudioSession.sharedInstance().setActive(true)
+            engine.connect(node, to: engine.mainMixerNode, format: format)
+            try engine.start()
+            return true
+        } catch {
+            Self.logger.error("Couldn't start the voice: \(error)")
+            return false
+        }
+    }
+
+    private func file(_ clip: String) -> AVAudioFile? {
+        if let file = files[clip] {
+            return file
+        }
+        guard let url = Bundle.main.url(forResource: clip, withExtension: "m4a") else {
+            Self.logger.error("No clip named \(clip)")
+            return nil
+        }
+        do {
+            let file = try AVAudioFile(forReading: url)
+            files[clip] = file
+            return file
+        } catch {
+            Self.logger.error("Couldn't read \(clip): \(error)")
+            return nil
+        }
+    }
+
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LooseningWorry", category: "Tools")
+}

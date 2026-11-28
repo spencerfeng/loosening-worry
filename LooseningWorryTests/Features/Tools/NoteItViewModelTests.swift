@@ -14,8 +14,9 @@ final class NoteItViewModelTests {
         run = ToolRunViewModel(
             tool: .noteIt,
             now: start,
-            picker: PromptPicker(defaults: defaults, prompts: .empty),
             lengths: ToolLengths(defaults: defaults),
+            curious: CuriousChoices(defaults: defaults),
+            voice: FakeCuriousVoice(),
             sessions: FakeSessionRecorder(),
         )
     }
