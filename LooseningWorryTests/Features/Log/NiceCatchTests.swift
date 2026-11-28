@@ -39,4 +39,35 @@ struct NiceCatchTests {
         #expect(try Self.niceCatch([.moreWorry]).lastTimes == nil)
         #expect(try Self.niceCatch([.moreWorry, .littleRelief]).lastTimes?.outcomes == [.noBetter, .relief])
     }
+
+    /// Behaviors that usually carry a specific fear of what might happen.
+    @Test(arguments: [
+        StarterID.overthought, .keptChecking, .askedForReassurance, .searchedOnline, .overPrepared, .avoidedIt,
+        .putItOff,
+    ])
+    func `a habit driven by what might happen offers Park it`(behavior: StarterID) {
+        let loop = Loop(
+            trigger: OptionChoice(.work, label: "Work"),
+            behavior: OptionChoice(behavior, label: String(localized: behavior.label)),
+            result: OptionChoice(.moreWorry, label: "More worry"),
+        )
+
+        #expect(NiceCatch(loop: loop, history: [loop]).offersParkIt)
+    }
+
+    /// An escape, or the person's own habit, carries no specific fear to park.
+    @Test(arguments: [
+        OptionChoice(.scrolled, label: "Scrolled"),
+        OptionChoice(.snacked, label: "Snacked"),
+        OptionChoice(id: "custom.mine", label: "Cleaned the house")
+    ])
+    func `other habits don't offer Park it`(behavior: OptionChoice) {
+        let loop = Loop(
+            trigger: OptionChoice(.work, label: "Work"),
+            behavior: behavior,
+            result: OptionChoice(.moreWorry, label: "More worry"),
+        )
+
+        #expect(!NiceCatch(loop: loop, history: [loop]).offersParkIt)
+    }
 }

@@ -40,6 +40,10 @@ protocol ReminderScheduler {
     /// Replaces any reminder already scheduled.
     func scheduleDaily(at time: ReminderTime) async throws
     func cancel()
+    /// With the daily reminder off: schedules each day's check-back notification, replacing any scheduled before.
+    func scheduleCheckBacks() async
+    /// Removes every check-back notification, as when the daily reminder takes them over.
+    func cancelCheckBacks() async
 }
 
 extension ReminderScheduler {

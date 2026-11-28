@@ -196,5 +196,7 @@ private extension OnboardingStep {
 
         func scheduleDaily(at _: ReminderTime) async throws {}
         func cancel() {}
+        func scheduleCheckBacks() async {}
+        func cancelCheckBacks() async {}
     }
 #endif

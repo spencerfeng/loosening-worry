@@ -14,6 +14,8 @@ struct InsightsView: View {
     @Query private var anyLoop: [Loop]
     /// Only the check-ins the longest period can show, like `loops`.
     @Query private var checkIns: [CheckIn]
+    /// Every parked worry: the card at the bottom shows once anything is parked.
+    @Query private var parkedWorries: [ParkedWorry]
     /// Back to this week on each visit.
     @State private var period = InsightsPeriod.thisWeek
     /// Back to loops on each visit.
@@ -23,9 +25,12 @@ struct InsightsView: View {
 
     /// Opens the logger, from the card shown before anything's logged.
     let logLoop: () -> Void
+    /// Opens the Parked worries screen, from its card.
+    let openParkedWorries: () -> Void
 
-    init(logLoop: @escaping () -> Void) {
+    init(logLoop: @escaping () -> Void, openParkedWorries: @escaping () -> Void) {
         self.logLoop = logLoop
+        self.openParkedWorries = openParkedWorries
         let start = InsightsPeriod.lastFourWeeks.start(now: .now, calendar: .current) ?? .distantPast
         _loops = Query(filter: #Predicate<Loop> { $0.createdAt >= start })
         var anyLoop = FetchDescriptor<Loop>()
@@ -90,6 +95,9 @@ struct InsightsView: View {
                         if let habit = report.habit {
                             HabitCard(habit: habit, period: period)
                         }
+                    }
+                    if subject == .loops, !parkedWorries.isEmpty {
+                        ParkedWorriesCard(worries: ParkedWorries(parkedWorries), open: openParkedWorries)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -397,7 +405,53 @@ struct InsightsCard<Content: View>: View {
 
 #if DEBUG
     #Preview {
-        InsightsView {}
+        InsightsView {} openParkedWorries: {}
             .modelContainer(AppModelContainer.preview)
     }
 #endif
+
+/// Parked worries, whatever the period: how they turned out from three answers, and what's waiting. Opens the list.
+private struct ParkedWorriesCard: View {
+    let worries: ParkedWorries
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LocalizedStringResource("insights.parked.title", defaultValue: "Parked worries"))
+                        .font(.theme(.callout))
+                        .foregroundStyle(.theme(.textSecondary))
+                    if let summary = worries.summary {
+                        Text(LocalizedStringResource(
+                            "insights.parked.fine",
+                            defaultValue: "**\(summary.fine) of \(summary.total)** turned out fine",
+                        ))
+                        .font(.theme(.title3))
+                        .fontWeight(.regular)
+                        .foregroundStyle(.theme(.textPrimary))
+                    }
+                    let waiting = worries.waiting.count
+                    let steps = worries.openSteps
+                    Text(LocalizedStringResource(
+                        "insights.parked.counts",
+                        defaultValue: "\(waiting) waiting · ^[\(steps) next step](inflect: true)",
+                    ))
+                    .font(.theme(.caption))
+                    .foregroundStyle(.theme(.textTertiary))
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.theme(.textTertiary))
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface(cornerRadius: 20)
+            .contentShape(.rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+    }
+}

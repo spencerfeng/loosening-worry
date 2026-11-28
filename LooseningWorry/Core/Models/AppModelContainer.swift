@@ -4,6 +4,7 @@ import SwiftData
 enum AppModelContainer {
     static let schema = Schema([
         LoopOption.self, Loop.self, ToolSession.self, LessonProgress.self, KeptPhrase.self, CheckIn.self,
+        ParkedWorry.self,
     ])
 
     /// Must match the container granted in `project.yml`.

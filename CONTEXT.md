@@ -25,9 +25,18 @@ Domain language for the app. The design source is the "Loosening Worry — App M
   Family, Partner, Friends, Sleep, News; `CheckInArea`). Not options: the specifics, such as "Moving house", belong to
   a loop's triggers in the logger.
 - **Reminder**: the daily notification, at a time the person picks during onboarding or in Settings
-  (`ReminderSettings`, `ReminderScheduler`). During the course it names the next lesson; once every lesson is done it
-  asks "How are you right now?" and opens the check-in. It's kept on each device, since each device asks for its own
-  notification permission.
+  (`ReminderSettings`, `ReminderScheduler`). Its message is chosen again on every foreground, by priority: a **parked
+  worry** due ("You parked a worry on Wednesday", or "2 parked worries to check back on"), on its day and the day
+  after; during the course the next lesson; then "How are you right now?", which opens the check-in. With the reminder
+  off, parked worries get one notification at 6 pm on each day one is due, sent once. It's kept on each device, since
+  each device asks for its own notification permission.
+- **Parked worry**: a worry the person set down with Park it (`ParkedWorry`), in one sentence, either parked until
+  Tomorrow, In 3 days or In a week, or turned into one small step (checked in 3 days, with no reminder). On its day the
+  **check-back** asks how it turned out: turned out fine, hard but coped, as bad as feared, or too soon to tell (which
+  sets a new day). Park it opens from Nice catch after a habit driven by a feared outcome (`StarterID.isFutureWorry`),
+  or from Home's "Park a worry" tool. The Parked worries screen shows how they turned out from three answers, the next
+  steps, what's waiting and what turned out; Home shows a card only when a check-back is due or a step is open, and
+  Insights a Parked worries card once anything is parked. The worry's words never show on the lock screen.
 - **Lock**: the optional cover that asks for Face ID, Touch ID, Optic ID or the passcode, whichever the device uses,
   before the app shows anything. It asks when the app opens and when it comes back after more than a minute away (the
   grace minute, `AppLockViewModel.grace`). While the app is away it shows only the icon, so the app switcher shows

@@ -40,6 +40,16 @@ enum StarterID: String, CaseIterable, Sendable {
     case actuallyHelped = "result.actuallyHelped"
     case notSure = "result.notSure"
 
+    /// Whether the habit usually carries a specific fear of what might happen, so Nice catch offers Park it after it.
+    /// Scrolling and snacking are escapes, with no specific fear to park.
+    var isFutureWorry: Bool {
+        switch self {
+        case .overthought, .keptChecking, .askedForReassurance, .searchedOnline, .overPrepared, .avoidedIt, .putItOff:
+            true
+        default: false
+        }
+    }
+
     /// The step the starter belongs to, read from the id's prefix.
     var kind: OptionKind {
         guard let kind = OptionKind(rawValue: String(rawValue.prefix { $0 != "." })) else {

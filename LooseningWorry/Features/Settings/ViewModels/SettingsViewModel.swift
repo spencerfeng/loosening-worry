@@ -70,6 +70,10 @@ final class SettingsViewModel {
             } else if !on {
                 scheduler.cancel()
                 reminderFailed = false
+                // Without the reminder, each parked worry gets its own 6 pm notification again.
+                if await scheduler.permissionStatus() == .allowed {
+                    await scheduler.scheduleCheckBacks()
+                }
             }
             settings.isOn = on
             settings.time = time
@@ -79,6 +83,8 @@ final class SettingsViewModel {
     private func schedule(at time: ReminderTime) async -> Bool {
         do {
             try await scheduler.scheduleDaily(at: time)
+            // The reminder now asks about parked worries itself, so they lose their own 6 pm notifications.
+            await scheduler.cancelCheckBacks()
             reminderFailed = false
             return true
         } catch {

@@ -23,7 +23,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let request = response.notification.request
         let identifier = request.identifier
         let lessonDay = request.content.userInfo[ReminderNotification.lessonDayKey] as? Int
-        await MainActor.run { rootModel.openNotification(identifier: identifier, lessonDay: lessonDay) }
+        let checkBack = request.content.userInfo[ReminderNotification.checkBackKey] as? Bool ?? false
+        await MainActor.run {
+            rootModel.openNotification(identifier: identifier, lessonDay: lessonDay, checkBack: checkBack)
+        }
     }
 
     /// The reminder shows even while the app is open.

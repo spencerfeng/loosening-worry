@@ -1094,6 +1094,28 @@
         }
       }
     },
+    "home.park.checkBack" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%lld worry](inflect: true) to check back on"
+          }
+        }
+      }
+    },
+    "home.park.steps" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%lld next step](inflect: true)"
+          }
+        }
+      }
+    },
     "home.settings" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1112,6 +1134,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Use one anytime worry shows up"
+          }
+        }
+      }
+    },
+    "home.tools.park" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Park a worry"
           }
         }
       }
@@ -1542,6 +1575,39 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Loops noticed"
+          }
+        }
+      }
+    },
+    "insights.parked.counts" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld waiting · ^[%2$lld next step](inflect: true)"
+          }
+        }
+      }
+    },
+    "insights.parked.fine" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "**%1$lld of %2$lld** turned out fine"
+          }
+        }
+      }
+    },
+    "insights.parked.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Parked worries"
           }
         }
       }
@@ -3422,6 +3488,28 @@
         }
       }
     },
+    "niceCatch.park.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Park it, or turn it into one small step"
+          }
+        }
+      }
+    },
+    "niceCatch.park.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Worried about what might happen?"
+          }
+        }
+      }
+    },
     "niceCatch.suggestion.now" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3901,6 +3989,841 @@
         }
       }
     },
+    "park.answer.asBad" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It was as bad as I feared"
+          }
+        }
+      }
+    },
+    "park.answer.coped" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It was hard, but I coped"
+          }
+        }
+      }
+    },
+    "park.answer.fine" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It turned out fine"
+          }
+        }
+      }
+    },
+    "park.answer.tooSoon" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too soon to tell"
+          }
+        }
+      }
+    },
+    "park.checkBack.beKind" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try Be kind"
+          }
+        }
+      }
+    },
+    "park.checkBack.done" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "park.checkBack.next" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next worry"
+          }
+        }
+      }
+    },
+    "park.checkBack.parked" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Parked %@"
+          }
+        }
+      }
+    },
+    "park.checkBack.question" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How did it turn out?"
+          }
+        }
+      }
+    },
+    "park.checkBack.stepped" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step saved %@"
+          }
+        }
+      }
+    },
+    "park.choice.fact" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That's a thought, not a fact. Let's see how it turns out."
+          }
+        }
+      }
+    },
+    "park.choice.mind" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your mind is saying"
+          }
+        }
+      }
+    },
+    "park.choice.park" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not really, not right now"
+          }
+        }
+      }
+    },
+    "park.choice.park.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Park it and check back later"
+          }
+        }
+      }
+    },
+    "park.choice.question" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Is there something you can do about it soon?"
+          }
+        }
+      }
+    },
+    "park.choice.step" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yes, one small thing"
+          }
+        }
+      }
+    },
+    "park.choice.step.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn the worry into a step"
+          }
+        }
+      }
+    },
+    "park.close" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "park.done" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "park.done.breathe" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Still feeling it? Breathe, one minute"
+          }
+        }
+      }
+    },
+    "park.done.notificationsOff" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Notifications are off, so you'll find it on Home."
+          }
+        }
+      }
+    },
+    "park.done.parked.nextWeekday" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Parked until next %@"
+          }
+        }
+      }
+    },
+    "park.done.parked.text" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We'll ask how it turned out. Over time, your own answers show how often worries turn out fine."
+          }
+        }
+      }
+    },
+    "park.done.parked.tomorrow" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Parked until tomorrow"
+          }
+        }
+      }
+    },
+    "park.done.parked.weekday" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Parked until %@"
+          }
+        }
+      }
+    },
+    "park.done.step.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step saved"
+          }
+        }
+      }
+    },
+    "park.done.step.weekday" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It's in your next steps. On %@ we'll ask how the worry turned out."
+          }
+        }
+      }
+    },
+    "park.list.checkBack.nextWeekday" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check back next %@"
+          }
+        }
+      }
+    },
+    "park.list.checkBack.tomorrow" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check back tomorrow"
+          }
+        }
+      }
+    },
+    "park.list.checkBack.weekday" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check back %@"
+          }
+        }
+      }
+    },
+    "park.list.delete" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "park.list.due" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How did it turn out?"
+          }
+        }
+      }
+    },
+    "park.list.for" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For “%@”"
+          }
+        }
+      }
+    },
+    "park.list.lead" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you set down, and how it turned out."
+          }
+        }
+      }
+    },
+    "park.list.private" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only you can see these."
+          }
+        }
+      }
+    },
+    "park.list.steps" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next steps"
+          }
+        }
+      }
+    },
+    "park.list.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Parked worries"
+          }
+        }
+      }
+    },
+    "park.list.turnedOut" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turned out"
+          }
+        }
+      }
+    },
+    "park.list.waiting" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Waiting"
+          }
+        }
+      }
+    },
+    "park.next" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "park.outcome.asBad" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "As bad as feared"
+          }
+        }
+      }
+    },
+    "park.outcome.coped" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hard, but coped"
+          }
+        }
+      }
+    },
+    "park.outcome.fine" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turned out fine"
+          }
+        }
+      }
+    },
+    "park.park.checkBack" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check back"
+          }
+        }
+      }
+    },
+    "park.park.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You don't have to solve this now. We'll check back and ask how it turned out."
+          }
+        }
+      }
+    },
+    "park.park.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If it comes back before then, you can tell yourself: **it's parked.**"
+          }
+        }
+      }
+    },
+    "park.park.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let it wait."
+          }
+        }
+      }
+    },
+    "park.parkIt" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Park it"
+          }
+        }
+      }
+    },
+    "park.reply.asBadAsFeared" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That sounds hard. Thanks for checking back honestly."
+          }
+        }
+      }
+    },
+    "park.reply.coped" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You got through it. Worth remembering next time this worry shows up."
+          }
+        }
+      }
+    },
+    "park.reply.fine" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noted."
+          }
+        }
+      }
+    },
+    "park.reply.fine.count" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noted. That's %1$lld of the %2$lld %#@worries@ you've parked that turned out fine."
+          },
+          "substitutions" : {
+            "worries" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "worry"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "worries"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "park.reply.tooSoon" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No problem. When should we ask again?"
+          }
+        }
+      }
+    },
+    "park.save.failed" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn't save this. Please try again."
+          }
+        }
+      }
+    },
+    "park.saveStep" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Save step"
+          }
+        }
+      }
+    },
+    "park.seeParked" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "See parked worries"
+          }
+        }
+      }
+    },
+    "park.step.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Something you could do in ten minutes or less."
+          }
+        }
+      }
+    },
+    "park.step.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The step"
+          }
+        }
+      }
+    },
+    "park.step.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It goes in your next steps, with no reminder. In 3 days we'll ask how the worry turned out."
+          }
+        }
+      }
+    },
+    "park.step.placeholder" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "e.g. Run through the first two slides at lunch"
+          }
+        }
+      }
+    },
+    "park.step.question" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What's one small step?"
+          }
+        }
+      }
+    },
+    "park.summary.empty" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your numbers will show here after a few check-backs."
+          }
+        }
+      }
+    },
+    "park.summary.fine" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "**%1$lld of %2$lld** turned out fine"
+          }
+        }
+      }
+    },
+    "park.summary.legend" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld"
+          }
+        }
+      }
+    },
+    "park.summary.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your own answers, not a study."
+          }
+        }
+      }
+    },
+    "park.summary.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How your worries turned out"
+          }
+        }
+      }
+    },
+    "park.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Park a worry"
+          }
+        }
+      }
+    },
+    "park.wait.threeDays" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In 3 days"
+          }
+        }
+      }
+    },
+    "park.wait.tomorrow" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tomorrow"
+          }
+        }
+      }
+    },
+    "park.wait.week" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In a week"
+          }
+        }
+      }
+    },
+    "park.worry.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The thought itself, in one sentence. We'll ask later how it turned out."
+          }
+        }
+      }
+    },
+    "park.worry.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The worry"
+          }
+        }
+      }
+    },
+    "park.worry.placeholder" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "e.g. I'll be exhausted for tomorrow's presentation"
+          }
+        }
+      }
+    },
+    "park.worry.question" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What's the worry?"
+          }
+        }
+      }
+    },
     "pleasantness.awful" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -4007,6 +4930,61 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Very unpleasant"
+          }
+        }
+      }
+    },
+    "reminder.checkBack.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How did it turn out?"
+          }
+        }
+      }
+    },
+    "reminder.checkBack.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You parked a worry on %@"
+          }
+        }
+      }
+    },
+    "reminder.checkBacks.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "How did they turn out?"
+          }
+        }
+      }
+    },
+    "reminder.checkBacks.title" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld parked worry to check back on"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld parked worries to check back on"
+                }
+              }
+            }
           }
         }
       }
@@ -4253,13 +5231,13 @@
         }
       }
     },
-    "settings.reminder.what" : {
+    "settings.reminder.withPark" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Your next lesson, then a daily check-in."
+            "value" : "Your next lesson, a check-in, or a worry to revisit."
           }
         }
       }

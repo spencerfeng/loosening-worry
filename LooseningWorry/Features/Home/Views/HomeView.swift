@@ -8,6 +8,7 @@ struct HomeView: View {
     @Query private var sessions: [ToolSession]
     @Query private var lessonProgress: [LessonProgress]
     @Query private var checkIns: [CheckIn]
+    @Query private var parkedWorries: [ParkedWorry]
 
     /// Opens the logger, other tabs, a check-in, lessons, tools and Settings.
     let root: RootViewModel
@@ -46,16 +47,33 @@ struct HomeView: View {
                 CheckInCard(last: HomeContent.lastCheckInToday(checkIns, now: .now, calendar: .current)) {
                     root.openCheckIn(at: $0)
                 }
-                if let card = HomeContent.nextLesson(progress: lessonProgress, catalog: .bundled) {
+                let lesson = HomeContent.nextLesson(progress: lessonProgress, catalog: .bundled)
+                // Shown only when a check-back is due or a step is open.
+                let worries = ParkedWorries(parkedWorries)
+                let parkCard = worries.homeCard(now: .now)
+                if lesson != nil || parkCard != nil {
                     VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
                         Text(LocalizedStringResource("home.forYou", defaultValue: "For you today"))
                             .font(.theme(.title3))
                             .foregroundStyle(.theme(.textPrimary))
                             .accessibilityAddTraits(.isHeader)
-                        NextLessonCard(card: card) { root.openLesson(card.lesson) }
+                        VStack(spacing: Theme.Spacing.item) {
+                            if let parkCard {
+                                ParkCard(card: parkCard, firstDue: worries.due(now: .now).first) {
+                                    if case .checkBack = parkCard {
+                                        root.openCheckBack()
+                                    } else {
+                                        root.openParkedWorries()
+                                    }
+                                }
+                            }
+                            if let lesson {
+                                NextLessonCard(card: lesson) { root.openLesson(lesson.lesson) }
+                            }
+                        }
                     }
                 }
-                QuickToolsGrid { root.openTool($0) }
+                QuickToolsGrid { root.openTool($0) } parkIt: { root.openParkIt() }
                 // Counted up to the actual time, not the timeline's minute, which can be up to a minute behind: a
                 // loop or tool saved since that minute began would otherwise be left out until the next one.
                 WeekLine(week: HomeContent.thisWeek(loops: loops, sessions: sessions, now: .now, calendar: .current)) {
@@ -255,11 +273,12 @@ private struct LevelButton: View {
     }
 }
 
-/// The four tools; each tile starts its tool.
+/// The four tools, then Park a worry; each tile starts its tool.
 private struct QuickToolsGrid: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let start: (QuickTool) -> Void
+    let parkIt: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
@@ -281,6 +300,8 @@ private struct QuickToolsGrid: View {
                 ForEach(QuickTool.allCases) { tool in
                     ToolTile(tool: tool) { start(tool) }
                 }
+                // Not a timed tool, so it comes after the four.
+                ParkTile(action: parkIt)
             }
         }
     }
@@ -310,6 +331,90 @@ private struct ToolTile: View {
         .frame(minHeight: 58)
         .cardSurface(cornerRadius: 18)
         .contentShape(.rect(cornerRadius: 18))
+    }
+}
+
+/// Park a worry: set one down to check back on, or turn it into a step.
+private struct ParkTile: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: "bookmark")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.theme(.textSecondary))
+                    .frame(width: 36, height: 36)
+                    .background(.theme(.surfaceSunken), in: .rect(cornerRadius: 12))
+                    .accessibilityHidden(true)
+                Text(LocalizedStringResource("home.tools.park", defaultValue: "Park a worry"))
+                    .font(.theme(.subheadline))
+                    .foregroundStyle(.theme(.textPrimary))
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 58)
+            .cardSurface(cornerRadius: 18)
+            .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// "1 worry to check back on", with the oldest one's words, or "2 next steps". Shown only when one is due or open.
+private struct ParkCard: View {
+    let card: ParkedWorries.HomeCard
+    let firstDue: ParkedWorry?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: "bookmark")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.theme(.accentText))
+                    .frame(width: 40, height: 40)
+                    .background(.theme(.accentTint), in: .rect(cornerRadius: 12))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.theme(.headline))
+                        .foregroundStyle(.theme(.textPrimary))
+                    if case .checkBack = card, let firstDue {
+                        Text(verbatim: "“\(firstDue.text)”")
+                            .font(.theme(.caption))
+                            .foregroundStyle(.theme(.textTertiary))
+                            .lineLimit(2)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.theme(.textTertiary))
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 12)
+            .padding(.leading, 12)
+            .padding(.trailing, 14)
+            .frame(minHeight: 64)
+            .cardSurface(cornerRadius: 18)
+            .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var title: LocalizedStringResource {
+        switch card {
+        case let .checkBack(count):
+            LocalizedStringResource(
+                "home.park.checkBack",
+                defaultValue: "^[\(count) worry](inflect: true) to check back on",
+            )
+        case let .nextSteps(count):
+            LocalizedStringResource("home.park.steps", defaultValue: "^[\(count) next step](inflect: true)")
+        }
     }
 }
 

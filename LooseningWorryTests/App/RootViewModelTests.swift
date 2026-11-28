@@ -256,6 +256,45 @@ struct RootViewModelTests {
         #expect(model.isLogSheetPresented)
     }
 
+    // MARK: - Park it
+
+    /// The reminder asks about a parked worry, or with the reminder off a 6 pm notification of its own does.
+    @Test(arguments: [ReminderNotification.identifier, CheckBackNotifications.identifierPrefix + "2026-11-27"])
+    func `a check-back notification opens the check-back`(identifier: String) {
+        let model = RootViewModel(onboarding: .finished)
+
+        model.openNotification(identifier: identifier, lessonDay: nil, checkBack: true)
+
+        #expect(model.isCheckBackPresented)
+        #expect(!model.isCheckInPresented)
+    }
+
+    @Test(arguments: Covering.allCases)
+    func `a check-back over another screen opens once that screen has gone`(covering: Covering) throws {
+        let model = RootViewModel(onboarding: .finished)
+        try covering.open(in: model)
+
+        model.openNotification(identifier: ReminderNotification.identifier, lessonDay: 3, checkBack: true)
+        #expect(!covering.isOpen(in: model))
+
+        model.screenClosed()
+        #expect(model.isCheckBackPresented)
+        #expect(model.readingLesson == nil)
+    }
+
+    @Test
+    func `park a worry and parked worries open over the tab`() {
+        let model = RootViewModel(onboarding: .finished)
+
+        model.openParkIt()
+        #expect(model.isParkItPresented)
+        model.isParkItPresented = false
+        model.screenClosed()
+
+        model.openParkedWorries()
+        #expect(model.isParkedWorriesPresented)
+    }
+
     /// With no check-in to close, nothing would ever open the waiting logger but some unrelated screen closing.
     @Test
     func `logging a loop from a check-in that isn't open leaves nothing waiting`() {

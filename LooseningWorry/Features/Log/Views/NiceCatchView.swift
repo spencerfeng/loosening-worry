@@ -14,6 +14,26 @@ struct NiceCatchView: View {
     /// VoiceOver starts at the title, since the screen replaces the logger without a transition.
     @AccessibilityFocusState private var isTitleFocused: Bool
     @State private var runningTool: QuickTool?
+    @State private var isParking = false
+    /// Where Park a worry's done screen goes once it has closed.
+    @State private var afterParking: AfterParking?
+    @State private var isShowingParked = false
+
+    private enum AfterParking {
+        /// Done: Nice catch closes too, back to Home.
+        case home
+        /// See parked worries: the list, over Nice catch.
+        case parkedWorries
+    }
+
+    private func parkingClosed() {
+        switch afterParking {
+        case .home: done()
+        case .parkedWorries: isShowingParked = true
+        case nil: break
+        }
+        afterParking = nil
+    }
 
     var body: some View {
         ScrollView {
@@ -40,6 +60,9 @@ struct NiceCatchView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: Theme.Spacing.item) {
+                if niceCatch.offersParkIt {
+                    ParkItCard { isParking = true }
+                }
                 VStack(alignment: .leading, spacing: Theme.Spacing.heading) {
                     SectionLabel(LocalizedStringResource(
                         "niceCatch.suggestion.now",
@@ -61,6 +84,19 @@ struct NiceCatchView: View {
             // The session belongs to the loop just logged.
             ToolRunView(tool: tool, sessions: SessionStore(context: modelContext), loop: niceCatch.loop)
         }
+        .fullScreenCover(isPresented: $isParking, onDismiss: parkingClosed) {
+            // Here it only asks for notifications; Root refreshes the reminder once the worry is saved.
+            ParkItView(loop: niceCatch.loop, scheduler: NotificationReminderScheduler { nil }) {
+                afterParking = .home
+                isParking = false
+            } seeParkedWorries: {
+                afterParking = .parkedWorries
+                isParking = false
+            }
+        }
+        .sheet(isPresented: $isShowingParked) {
+            ParkedWorriesView()
+        }
         .sensoryFeedback(.success, trigger: hasAppeared)
         .onAppear {
             isTitleFocused = true
@@ -69,6 +105,50 @@ struct NiceCatchView: View {
                 hasAppeared = true
             }
         }
+    }
+}
+
+/// "Worried about what might happen?": Park a worry, after a habit driven by a feared outcome.
+private struct ParkItCard: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: "bookmark")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.theme(.accentText))
+                    .frame(width: 40, height: 40)
+                    .background(.theme(.accentTint), in: .rect(cornerRadius: 12))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LocalizedStringResource(
+                        "niceCatch.park.title",
+                        defaultValue: "Worried about what might happen?",
+                    ))
+                    .font(.theme(.headline))
+                    .foregroundStyle(.theme(.textPrimary))
+                    Text(LocalizedStringResource(
+                        "niceCatch.park.detail",
+                        defaultValue: "Park it, or turn it into one small step",
+                    ))
+                    .font(.theme(.caption))
+                    .foregroundStyle(.theme(.textTertiary))
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.theme(.textTertiary))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(minHeight: 72)
+            .cardSurface(cornerRadius: 18, outline: .accentBorder, lineWidth: 2)
+            .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
     }
 }
 

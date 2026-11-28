@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Bindable var model: RootViewModel
+    @Query private var parkedWorries: [ParkedWorry]
     @State private var lock = AppLockViewModel(
         settings: LockSettings(defaults: .standard),
         authenticator: LocalDeviceAuthenticator(),
@@ -41,6 +42,8 @@ struct RootView: View {
             Tab("Insights", systemImage: "chart.bar", value: .insights) {
                 InsightsView {
                     model.select(.log)
+                } openParkedWorries: {
+                    model.openParkedWorries()
                 }
             }
             // Selecting this tab opens the sheet; RootViewModel never makes it the selection.
@@ -73,6 +76,27 @@ struct RootView: View {
         .sheet(isPresented: $model.isSettingsPresented, onDismiss: model.screenClosed) {
             SettingsView(scheduler: reminderScheduler, lock: lock)
         }
+        .fullScreenCover(isPresented: $model.isParkItPresented, onDismiss: model.screenClosed) {
+            ParkItView(scheduler: reminderScheduler) {
+                model.isParkItPresented = false
+            } seeParkedWorries: {
+                model.openParkedWorries()
+            }
+        }
+        .sheet(isPresented: $model.isParkedWorriesPresented, onDismiss: model.screenClosed) {
+            ParkedWorriesView()
+        }
+        .sheet(isPresented: $model.isCheckBackPresented, onDismiss: model.screenClosed) {
+            CheckBackView(
+                due: ParkedWorries(parkedWorries).due(now: .now),
+                all: parkedWorries,
+            )
+        }
+        // Parked, answered, moved or deleted, on any screen or on another device: the reminder may ask about
+        // something different.
+        .onChange(of: ParkedWorries(parkedWorries).reminderKey) {
+            Task { await reminder.refresh() }
+        }
         // Progress can arrive from another device while the app was away; the reminder should name the right lesson.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -92,6 +116,8 @@ struct RootView: View {
                     .error("Couldn't find the next lesson for the reminder: \(error)")
                 return nil
             }
+        } parkedWorries: { [modelContext] in
+            (try? modelContext.fetch(FetchDescriptor<ParkedWorry>())) ?? []
         }
     }
 

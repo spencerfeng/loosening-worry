@@ -9,6 +9,9 @@ struct NiceCatch {
     let chips: [String]
     /// `nil` until this trigger has led to this habit twice.
     let lastTimes: LastTimes?
+    /// Whether to offer Park it: the habit usually carries a specific fear of what might happen. The person's own
+    /// habits carry no flag.
+    let offersParkIt: Bool
     /// The habit just ran and the person may still be stirred up, so it's a tool for right now: Breathe.
     static let suggestion = QuickTool.breathe
 
@@ -17,5 +20,6 @@ struct NiceCatch {
         self.loop = loop
         chips = [loop.triggerLabel, loop.behaviorLabel, loop.resultLabel]
         lastTimes = LastTimes(loops: history)
+        offersParkIt = StarterID(rawValue: loop.behaviorID)?.isFutureWorry ?? false
     }
 }

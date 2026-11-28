@@ -27,6 +27,9 @@ final class Loop {
     /// Tools started from this loop's Nice catch. Deleting the loop keeps the sessions.
     @Relationship(deleteRule: .nullify, inverse: \ToolSession.loop)
     var toolSessions: [ToolSession]?
+    /// Worries parked from this loop's Nice catch. Deleting the loop keeps the worries.
+    @Relationship(deleteRule: .nullify, inverse: \ParkedWorry.loop)
+    var parkedWorries: [ParkedWorry]?
 
     init(trigger: OptionChoice, behavior: OptionChoice, result: OptionChoice) {
         triggerID = trigger.id

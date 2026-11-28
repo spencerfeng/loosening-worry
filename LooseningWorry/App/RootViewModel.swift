@@ -6,7 +6,8 @@ enum AppTab: Hashable {
     case log
 }
 
-/// The tab bar and the one screen iOS shows over it at a time: the logger, a check-in, a lesson, a tool or Settings.
+/// The tab bar and the one screen iOS shows over it at a time: the logger, a check-in, a lesson, a tool, Settings, or
+/// Park it's screens.
 @Observable @MainActor
 final class RootViewModel {
     /// Onboarding shows instead of the tabs until this device has been through it once.
@@ -20,6 +21,12 @@ final class RootViewModel {
     var readingLesson: Lesson?
     var runningTool: QuickTool?
     var isSettingsPresented = false
+    /// Park a worry, opened as a tool.
+    var isParkItPresented = false
+    /// The Parked worries screen.
+    var isParkedWorriesPresented = false
+    /// "How did it turn out?" for the worries due.
+    var isCheckBackPresented = false
     /// What opens once the screen showing now has closed; iOS ignores a new screen while another is still going.
     private var next: Next?
 
@@ -42,6 +49,9 @@ final class RootViewModel {
         case checkIn(Pleasantness?)
         case lesson(Lesson)
         case task(LessonAction)
+        case checkBack
+        case parkIt
+        case parkedWorries
     }
 
     /// Log is an action, not a destination: it opens the sheet over whichever tab is showing. It can come from the
@@ -56,9 +66,14 @@ final class RootViewModel {
 
     /// Tapping the daily reminder opens the lesson it names, or a check-in once the course is done, over any tab.
     /// During onboarding there are no tabs to open it over, so the tap only brings the app forward.
-    func openNotification(identifier: String, lessonDay: Int?) {
-        guard identifier == ReminderNotification.identifier, !isOnboarding else { return }
-        if let lessonDay, let lesson = LessonCatalog.bundled.lesson(day: lessonDay) {
+    /// A reminder that asks about parked worries, or a check-back's own notification, opens the check-back.
+    func openNotification(identifier: String, lessonDay: Int?, checkBack: Bool = false) {
+        let isReminder = identifier == ReminderNotification.identifier
+        let isCheckBack = identifier.hasPrefix(CheckBackNotifications.identifierPrefix)
+        guard isReminder || isCheckBack, !isOnboarding else { return }
+        if checkBack || isCheckBack {
+            show(.checkBack)
+        } else if let lessonDay, let lesson = LessonCatalog.bundled.lesson(day: lessonDay) {
             show(.lesson(lesson))
         } else {
             show(.checkIn(nil))
@@ -90,6 +105,19 @@ final class RootViewModel {
         isSettingsPresented = true
     }
 
+    func openParkIt() {
+        show(.parkIt)
+    }
+
+    /// Opens Parked worries, closing what's showing first, as Park a worry's done screen does.
+    func openParkedWorries() {
+        show(.parkedWorries)
+    }
+
+    func openCheckBack() {
+        show(.checkBack)
+    }
+
     /// Closes the reader; `task`, if any, opens in `screenClosed()` once it has gone.
     func finishLesson(then task: LessonAction?) {
         next = task.map(Next.task)
@@ -112,7 +140,7 @@ final class RootViewModel {
 
     private var isShowingScreen: Bool {
         isLogSheetPresented || isCheckInPresented || readingLesson != nil || runningTool != nil ||
-            isSettingsPresented
+            isSettingsPresented || isParkItPresented || isParkedWorriesPresented || isCheckBackPresented
     }
 
     /// Opens `screen` now, or closes what's showing and opens it once that has gone. Anything already waiting, such
@@ -124,6 +152,9 @@ final class RootViewModel {
             readingLesson = nil
             runningTool = nil
             isSettingsPresented = false
+            isParkItPresented = false
+            isParkedWorriesPresented = false
+            isCheckBackPresented = false
             next = screen
         } else {
             next = nil
@@ -142,6 +173,9 @@ final class RootViewModel {
         case .task(.openInsights): selectedTab = .insights
         case let .task(.tool(tool)): openTool(tool)
         case .task(.openSettings): openSettings()
+        case .checkBack: isCheckBackPresented = true
+        case .parkIt: isParkItPresented = true
+        case .parkedWorries: isParkedWorriesPresented = true
         }
     }
 }

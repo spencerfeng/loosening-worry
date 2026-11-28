@@ -94,6 +94,27 @@ final class SettingsViewModelTests {
     }
 
     @Test
+    func `turning the reminder on takes over from the parked worries' own notifications`() async {
+        scheduler.permission = .allowed
+        let model = makeModel()
+
+        await model.setReminder(on: true)
+
+        #expect(scheduler.checkBacks == .cleared)
+    }
+
+    @Test
+    func `turning the reminder off gives the parked worries their own notifications back`() async {
+        scheduler.permission = .allowed
+        let model = makeModel()
+        await model.setReminder(on: true)
+
+        await model.setReminder(on: false)
+
+        #expect(scheduler.checkBacks == .scheduled)
+    }
+
+    @Test
     func `changing the time while the reminder is on moves it to the new time`() async {
         let model = makeModel()
         await model.setReminder(on: true)
@@ -297,6 +318,21 @@ final class FakeReminderScheduler: ReminderScheduler {
 
     func cancel() {
         scheduled = nil
+    }
+
+    enum CheckBacks {
+        case scheduled, cleared
+    }
+
+    /// What was last done with the check-backs' own notifications.
+    private(set) var checkBacks: CheckBacks?
+
+    func scheduleCheckBacks() async {
+        checkBacks = .scheduled
+    }
+
+    func cancelCheckBacks() async {
+        checkBacks = .cleared
     }
 
     private func waitIfHeld() async {
