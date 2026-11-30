@@ -21,123 +21,46 @@ struct CuriousRunView: View {
 
 // MARK: - Start
 
-/// Short or Full, voice or silent, then Begin. Both are kept for next time.
+/// Length and sound, each a row showing every option with a line of help under it, then Begin. Both are kept for next
+/// time.
 struct CuriousStartView: View {
     let model: ToolRunViewModel
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                StageRoundButton(
-                    systemImage: "xmark",
-                    label: LocalizedStringResource("tool.close", defaultValue: "Close"),
-                ) {
-                    close()
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-
-            CuriousArt(isMoving: true)
-                .frame(maxWidth: 230, maxHeight: 230)
-                .frame(maxHeight: .infinity)
-
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(LocalizedStringResource("tool.guided.quickTool", defaultValue: "Quick tool"))
-                        .font(.theme(.subheadline))
-                        .foregroundStyle(.theme(.stageInkSecondary))
-                    Text(QuickTool.curious.name)
-                        .font(.theme(.title))
-                        .accessibilityAddTraits(.isHeader)
-                    Text(LocalizedStringResource(
-                        "tool.curious.start.detail",
-                        defaultValue: """
-                        Look at the feeling itself, not the story about it. Best with headphones and your eyes closed.
-                        """,
-                    ))
-                    .font(.theme(.body))
-                    .foregroundStyle(.theme(.stageInkSecondary))
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-
-                HStack(spacing: 10) {
-                    ForEach(SessionLength.allCases, id: \.self) { length in
-                        LengthChoice(length: length, isChosen: model.curiousLength == length) {
-                            model.chooseCuriousLength(length)
-                        }
-                    }
-                }
-
-                Button {
-                    model.chooseSilent(!model.isSilent)
-                } label: {
-                    Label {
-                        Text(model.isSilent
-                            ? LocalizedStringResource(
-                                "tool.curious.start.silent",
-                                defaultValue: "Silent: read along, vibrates each step",
-                            )
-                            : LocalizedStringResource("tool.guided.start.voice", defaultValue: "With voice"))
-                    } icon: {
-                        Image(systemName: model.isSilent ? "speaker.slash" : "speaker.wave.2")
-                    }
-                    .font(.theme(.callout))
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .background(.theme(.stageSoft), in: .capsule)
-                    .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(model.isSilent ? .isSelected : [])
-
-                Button {
-                    model.begin(now: .now)
-                } label: {
-                    Label {
-                        Text(LocalizedStringResource("tool.guided.begin", defaultValue: "Begin"))
-                    } icon: {
-                        Image(systemName: "play.fill")
-                    }
-                    .font(.theme(.headline))
-                    .foregroundStyle(.theme(.textOnAccent))
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(.theme(.accent), in: .capsule)
-                    .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
-        }
-    }
-}
-
-/// "Short, 90 sec" or "Full, 3 min", one picked.
-private struct LengthChoice: View {
-    let length: SessionLength
-    let isChosen: Bool
-    let choose: () -> Void
-
-    var body: some View {
-        Button(action: choose) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(length.name)
-                    .font(.theme(.headline))
-                Text(length.duration)
-                    .font(.theme(.caption))
-                    .opacity(0.8)
-            }
-            .foregroundStyle(.theme(isChosen ? .stage : .stageInk))
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .background(.theme(isChosen ? .stageInk : .stageSoft), in: .rect(cornerRadius: 18))
-            .contentShape(.rect(cornerRadius: 18))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isChosen ? .isSelected : [])
+        StageStartView(
+            tool: .curious,
+            detail: LocalizedStringResource(
+                "tool.curious.start.detail",
+                defaultValue: """
+                Look at the feeling itself, not the story about it. Best with headphones and your eyes closed.
+                """,
+            ),
+            close: close,
+            begin: { model.begin(now: .now) },
+            art: { CuriousArt(isMoving: true) },
+            choices: {
+                StageChoiceRow(
+                    label: LocalizedStringResource("tool.length", defaultValue: "Length"),
+                    options: SessionLength.allCases,
+                    chosen: model.curiousLength,
+                    note: model.curiousLength.note,
+                    name: { $0.name },
+                    choose: { model.chooseCuriousLength($0) },
+                )
+                StageSoundRow(
+                    isSilent: model.isSilent,
+                    voiceNote: LocalizedStringResource(
+                        "tool.curious.sound.voice.note",
+                        defaultValue: "A voice guides each step, with captions",
+                    ),
+                    silentNote: LocalizedStringResource(
+                        "tool.curious.sound.silent.note",
+                        defaultValue: "No sound. Read along; your phone taps at each new step",
+                    ),
+                ) { model.chooseSilent($0) }
+            },
+        )
     }
 }
 
@@ -146,6 +69,14 @@ extension SessionLength {
         switch self {
         case .short: LocalizedStringResource("tool.curious.length.short", defaultValue: "Short")
         case .full: LocalizedStringResource("tool.curious.length.full", defaultValue: "Full")
+        }
+    }
+
+    /// The start screen's help under the length: how many steps, and about how long.
+    var note: LocalizedStringResource {
+        switch self {
+        case .short: LocalizedStringResource("tool.curious.length.short.note", defaultValue: "5 steps, about 90 sec")
+        case .full: LocalizedStringResource("tool.curious.length.full.note", defaultValue: "9 steps, about 3 min")
         }
     }
 
@@ -168,7 +99,7 @@ struct CuriousArt: View {
     var body: some View {
         TimelineView(.animation(paused: !isMoving || reduceMotion)) { context in
             let phase = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate / Self.breath * 2 * .pi
-            let scale = 0.96 + 0.04 * (1 - cos(phase)) / 2
+            let scale = 0.94 + 0.06 * (1 - cos(phase)) / 2
             GeometryReader { proxy in
                 let side = min(proxy.size.width, proxy.size.height)
                 ZStack {

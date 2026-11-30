@@ -83,7 +83,7 @@ struct BreatheSessionView: View {
         } label: {
             Label {
                 Text(model.isSilent
-                    ? LocalizedStringResource("tool.breathe.sound.silent", defaultValue: "Silent")
+                    ? LocalizedStringResource("tool.guided.sound.silent", defaultValue: "Silent")
                     : LocalizedStringResource("tool.breathe.sound.voice", defaultValue: "Voice"))
             } icon: {
                 Image(systemName: model.isSilent ? "speaker.slash" : "speaker.wave.2")

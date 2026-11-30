@@ -28,161 +28,47 @@ struct BreatheStartView: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                StageRoundButton(
-                    systemImage: "xmark",
-                    label: LocalizedStringResource("tool.close", defaultValue: "Close"),
-                ) {
-                    close()
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    BreatheArt(size: nil)
-                        .frame(maxWidth: 150, maxHeight: 150)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(LocalizedStringResource("tool.guided.quickTool", defaultValue: "Quick tool"))
-                            .font(.theme(.subheadline))
-                            .foregroundStyle(.theme(.stageInkSecondary))
-                        Text(QuickTool.breathe.name)
-                            .font(.theme(.title))
-                            .accessibilityAddTraits(.isHeader)
-                        Text(LocalizedStringResource(
-                            "tool.breathe.start.detail",
-                            defaultValue: """
-                            Slow, longer breaths out tell your body it’s safe. Works with your eyes closed.
-                            """,
-                        ))
-                        .font(.theme(.body))
-                        .foregroundStyle(.theme(.stageInkSecondary))
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    choices
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-
-            Button {
-                model.begin(now: .now)
-            } label: {
-                Label {
-                    Text(LocalizedStringResource("tool.guided.begin", defaultValue: "Begin"))
-                } icon: {
-                    Image(systemName: "play.fill")
-                }
-                .font(.theme(.headline))
-                .foregroundStyle(.theme(.textOnAccent))
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(.theme(.accent), in: .capsule)
-                .contentShape(.capsule)
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
-        }
+        StageStartView(
+            tool: .breathe,
+            detail: LocalizedStringResource(
+                "tool.breathe.start.detail",
+                defaultValue: "Slow, longer breaths out tell your body it’s safe. Works with your eyes closed.",
+            ),
+            close: close,
+            begin: { model.begin(now: .now) },
+            art: { BreatheArt(size: nil) },
+            choices: { choices },
+        )
     }
 
-    private var choices: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            StageChoiceRow(
-                label: LocalizedStringResource("tool.length", defaultValue: "Length"),
-                options: BreathePlan.minuteOptions,
-                chosen: model.breatheMinutes,
-                note: LocalizedStringResource("tool.breathe.breaths", defaultValue: "\(model.breathCount) breaths"),
-                name: { LocalizedStringResource("tool.length.minutes", defaultValue: "\($0) min") },
-                choose: { model.chooseBreatheMinutes($0) },
-            )
-            StageChoiceRow(
-                label: LocalizedStringResource("tool.breathe.paceLabel", defaultValue: "Pace"),
-                options: BreathPace.allCases,
-                chosen: model.breathePace,
-                note: model.breathePace.note,
-                name: { $0.name },
-                choose: { model.chooseBreathePace($0) },
-            )
-            StageChoiceRow(
-                label: LocalizedStringResource("tool.breathe.sound", defaultValue: "Sound"),
-                options: [false, true],
-                chosen: model.isSilent,
-                note: model.isSilent
-                    ? LocalizedStringResource(
-                        "tool.breathe.sound.silent.note",
-                        defaultValue: "No sound. One tap to breathe in, two to breathe out",
-                    )
-                    : LocalizedStringResource(
-                        "tool.breathe.sound.voice.note",
-                        defaultValue: "A voice guides the first breaths, then a soft ocean",
-                    ),
-                name: {
-                    $0
-                        ? LocalizedStringResource("tool.breathe.sound.silent", defaultValue: "Silent")
-                        : LocalizedStringResource("tool.guided.start.voice", defaultValue: "With voice")
-                },
-                choose: { model.chooseSilent($0) },
-            )
-        }
-    }
-}
-
-/// A small label over every option, the chosen one filled in, and a line of help under them. The options sit in a
-/// row, or one under another when the text is too large for them to fit.
-private struct StageChoiceRow<Option: Hashable>: View {
-    let label: LocalizedStringResource
-    let options: [Option]
-    let chosen: Option
-    let note: LocalizedStringResource
-    let name: (Option) -> LocalizedStringResource
-    let choose: (Option) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .font(.theme(.footnote))
-                .foregroundStyle(.theme(.stageInkSecondary))
-                .accessibilityAddTraits(.isHeader)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) { buttons }
-                VStack(spacing: 4) { buttons }
-            }
-            .padding(4)
-            .background(.theme(.stageSoft), in: .rect(cornerRadius: 22))
-            Text(note)
-                .font(.theme(.footnote))
-                .foregroundStyle(.theme(.stageInkSecondary))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var buttons: some View {
-        ForEach(options, id: \.self) { option in
-            let isChosen = option == chosen
-            Button {
-                choose(option)
-            } label: {
-                Text(name(option))
-                    .font(.theme(.callout))
-                    .fontWeight(.bold)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(.theme(isChosen ? .stage : .stageInk))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(isChosen ? Color.theme(.stageInk) : .clear, in: .rect(cornerRadius: 18))
-                    .contentShape(.rect(cornerRadius: 18))
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(isChosen ? .isSelected : [])
-        }
+    @ViewBuilder private var choices: some View {
+        StageChoiceRow(
+            label: LocalizedStringResource("tool.length", defaultValue: "Length"),
+            options: BreathePlan.minuteOptions,
+            chosen: model.breatheMinutes,
+            note: LocalizedStringResource("tool.breathe.breaths", defaultValue: "\(model.breathCount) breaths"),
+            name: { LocalizedStringResource("tool.length.minutes", defaultValue: "\($0) min") },
+            choose: { model.chooseBreatheMinutes($0) },
+        )
+        StageChoiceRow(
+            label: LocalizedStringResource("tool.breathe.paceLabel", defaultValue: "Pace"),
+            options: BreathPace.allCases,
+            chosen: model.breathePace,
+            note: model.breathePace.note,
+            name: { $0.name },
+            choose: { model.chooseBreathePace($0) },
+        )
+        StageSoundRow(
+            isSilent: model.isSilent,
+            voiceNote: LocalizedStringResource(
+                "tool.breathe.sound.voice.note",
+                defaultValue: "A voice guides the first breaths, then a soft ocean",
+            ),
+            silentNote: LocalizedStringResource(
+                "tool.breathe.sound.silent.note",
+                defaultValue: "No sound. One tap to breathe in, two to breathe out",
+            ),
+        ) { model.chooseSilent($0) }
     }
 }
 

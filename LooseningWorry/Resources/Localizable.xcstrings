@@ -6285,28 +6285,6 @@
         }
       }
     },
-    "tool.breathe.sound" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Sound"
-          }
-        }
-      }
-    },
-    "tool.breathe.sound.silent" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Silent"
-          }
-        }
-      }
-    },
     "tool.breathe.sound.silent.note" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6515,6 +6493,17 @@
         }
       }
     },
+    "tool.curious.length.full.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "9 steps, about 3 min"
+          }
+        }
+      }
+    },
     "tool.curious.length.full.time" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6533,6 +6522,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Short"
+          }
+        }
+      }
+    },
+    "tool.curious.length.short.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "5 steps, about 90 sec"
           }
         }
       }
@@ -6724,6 +6724,28 @@
         }
       }
     },
+    "tool.curious.sound.silent.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No sound. Read along; your phone taps at each new step"
+          }
+        }
+      }
+    },
+    "tool.curious.sound.voice.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A voice guides each step, with captions"
+          }
+        }
+      }
+    },
     "tool.curious.start.detail" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6731,17 +6753,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Look at the feeling itself, not the story about it. Best with headphones and your eyes closed."
-          }
-        }
-      }
-    },
-    "tool.curious.start.silent" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Silent: read along, vibrates each step"
           }
         }
       }
@@ -7086,7 +7097,29 @@
         }
       }
     },
-    "tool.guided.start.voice" : {
+    "tool.guided.sound" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sound"
+          }
+        }
+      }
+    },
+    "tool.guided.sound.silent" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Silent"
+          }
+        }
+      }
+    },
+    "tool.guided.sound.voice" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

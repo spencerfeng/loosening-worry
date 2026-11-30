@@ -47,4 +47,7 @@ close, then a soft ocean with a chime at each turn, or in silent mode, taps.
   `GuidedChoices`, `GuidedVoice` (with `GuidedSound` adding the ocean and the taps) and `StageRoundButton`. The stored
   settings keys are unchanged. The strings both tools show moved from `tool.curious.*` to `tool.guided.*`, and both
   finish screens are one `StageFinishView`.
+- Both start screens are one `StageStartView`, each choice a `StageChoiceRow` (the sound one a `StageSoundRow`), as
+  Get curious's start screen took Breathe's layout. "Sound", "With voice" and "Silent" are shared strings
+  (`tool.guided.sound*`).
 - The ocean and chime files are bundled as delivered, at about 136 kbps rather than the 192 the spec asks for.
