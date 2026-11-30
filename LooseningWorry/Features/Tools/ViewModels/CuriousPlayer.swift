@@ -1,27 +1,6 @@
 import Foundation
 import Observation
 
-/// What a Get curious session plays through: the voice saying each line, or in silent mode a light vibration as each
-/// step starts.
-@MainActor
-protocol CuriousVoice {
-    /// How long `clip` takes to say, which sets its step's length in either mode.
-    func length(of clip: String) -> Duration
-    /// Whether the audio is running, which keeps the app awake with the screen locked.
-    var isActive: Bool { get }
-    /// Takes the audio now, before the next line plays, so the session goes on with the screen locked.
-    func prepare()
-    func play(_ clip: String)
-    func pause()
-    func resume()
-    func stop()
-    func vibrate()
-    /// The session is over: lets go of the audio, so another app's music or podcast can carry on.
-    func release()
-    /// Tells `handler` when the audio is cut off: headphones unplugged, or a call coming in.
-    func onInterruption(_ handler: @escaping @MainActor () -> Void)
-}
-
 /// A Get curious session, step by step: each step's line plays, then its pause, then the next step starts. A step
 /// lasts its clip's length plus its pause, with voice or silent, so both keep the same rhythm.
 @Observable @MainActor
@@ -32,7 +11,7 @@ final class CuriousPlayer {
     private(set) var isSilent: Bool
     private(set) var isFinished = false
 
-    private let voice: any CuriousVoice
+    private let voice: any GuidedVoice
     /// The time the current step ran before the last pause.
     private var stepBefore = Duration.zero
     /// When the clock last started running; `nil` before Begin and while paused.
@@ -40,7 +19,7 @@ final class CuriousPlayer {
     /// The session's time run before `runningSince`.
     private var ranBefore = Duration.zero
 
-    init(length: SessionLength, silent: Bool, voice: any CuriousVoice) {
+    init(length: SessionLength, silent: Bool, voice: any GuidedVoice) {
         self.length = length
         steps = CuriousScript.steps(for: length)
         isSilent = silent

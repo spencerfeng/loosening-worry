@@ -28,7 +28,7 @@ extension ToolRunViewModelTests {
         (.heavier, "outcome.heavier", "Heavier"),
     ])
     func `how it felt becomes the loop's result`(outcome: ToolOutcome, id: String, label: String) throws {
-        let model = model(.breathe, meeting: OptionChoice(.work, label: "Work"))
+        let model = model(.noteIt, meeting: OptionChoice(.work, label: "Work"))
         model.play(now: start)
         model.end(now: start.addingTimeInterval(40))
 
@@ -74,7 +74,7 @@ extension ToolRunViewModelTests {
         model.choose(.heavier)
 
         model.start(.breathe, now: start.addingTimeInterval(50))
-        model.play(now: start.addingTimeInterval(50))
+        model.begin(now: start.addingTimeInterval(50))
         model.end(now: start.addingTimeInterval(110))
         model.choose(.lighter)
 
@@ -117,11 +117,12 @@ extension ToolRunViewModelTests {
     }
 
     @Test
-    func `a run that ends on time saves the loop too`() {
+    func `a run that ends by itself saves the loop too`() {
         let model = model(.breathe, meeting: OptionChoice(.work, label: "Work"))
-        model.play(now: start)
+        model.begin(now: start)
 
-        model.tick(now: start.addingTimeInterval(61))
+        model.tick(now: start.addingTimeInterval(64.7))
+        model.tick(now: start.addingTimeInterval(68.7))
 
         #expect(model.meetingLoop?.behaviorID == "tool.breathe")
     }

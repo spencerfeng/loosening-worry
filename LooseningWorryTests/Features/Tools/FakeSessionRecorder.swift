@@ -19,12 +19,18 @@ final class FakeSessionRecorder: SessionRecording {
         startedAt: Date,
         duration: Duration,
         loop: Loop?,
-        curious: CuriousRun?,
+        guided: GuidedRun?,
     ) throws -> ToolSession {
         if failing {
             throw Failed()
         }
-        let session = ToolSession(tool: tool, startedAt: startedAt, duration: duration, loop: loop, curious: curious)
+        let session = ToolSession(
+            tool: tool,
+            startedAt: startedAt,
+            duration: duration,
+            loop: loop,
+            guided: guided,
+        )
         sessions.append(session)
         return session
     }

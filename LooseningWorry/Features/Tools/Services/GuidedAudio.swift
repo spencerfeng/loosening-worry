@@ -2,21 +2,27 @@ import AVFoundation
 import os
 import UIKit
 
-/// Get curious's voice: the bundled clips, played through an audio engine that runs for the whole session, so the
-/// quiet between lines keeps the app awake with the screen locked. It plays with the ring switch on silent, as the
-/// person started it, and pauses another app's audio until the session is over. Silent mode's light vibration comes
-/// from here too.
+/// Get curious's and Breathe's voice: the bundled clips, played through an audio engine that runs for the whole
+/// session, so the quiet between lines keeps the app awake with the screen locked. Breathe's ocean and chime play on a
+/// second player under the voice, each phase queued straight after the last so it never breaks. It plays with the ring
+/// switch on silent, as the person started it, and pauses another app's audio until the session is over. Silent
+/// mode's light vibration comes from here too.
 @MainActor
-final class CuriousAudio: CuriousVoice {
+final class GuidedAudio: GuidedSound {
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
+    /// The ocean and chime.
+    private let bed = AVAudioPlayerNode()
     private var files: [String: AVAudioFile] = [:]
     private let haptics = UIImpactFeedbackGenerator(style: .light)
     private var interrupted: (@MainActor () -> Void)?
     private var observers: [any NSObjectProtocol] = []
+    /// Whether the session holds the audio, from the first sound until it's let go.
+    private var isTaken = false
 
     init() {
         engine.attach(node)
+        engine.attach(bed)
         let center = NotificationCenter.default
         let session = AVAudioSession.sharedInstance()
         observers = [
@@ -43,6 +49,20 @@ final class CuriousAudio: CuriousVoice {
                         == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
                     if unplugged {
                         MainActor.assumeIsolated { self?.interrupted?() }
+                    }
+                },
+            // The engine stops itself when the output changes, such as headphones plugged in, and drops what was
+            // queued: the session pauses, and Play starts it again in step.
+            center
+                .addObserver(
+                    forName: .AVAudioEngineConfigurationChange,
+                    object: engine,
+                    queue: .main,
+                ) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        if self?.isTaken == true {
+                            self?.interrupted?()
+                        }
                     }
                 },
         ]
@@ -75,11 +95,40 @@ final class CuriousAudio: CuriousVoice {
 
     func pause() {
         node.pause()
+        bed.pause()
     }
 
+    /// After a call the system has stopped the engine and taken the audio, so both are taken back first.
     func resume() {
-        guard engine.isRunning || (try? engine.start()) != nil else { return }
+        guard engine.isRunning || startAgain() else { return }
         node.play()
+        bed.play()
+    }
+
+    func queue(_ file: String) {
+        queue(file, from: .zero)
+    }
+
+    func queue(_ file: String, from offset: Duration) {
+        guard let file = self.file(file), start(with: file.processingFormat) else { return }
+        let start = AVAudioFramePosition(offset / .seconds(1) * file.processingFormat.sampleRate)
+        guard start < file.length else { return }
+        bed.scheduleSegment(file, startingFrame: start, frameCount: AVAudioFrameCount(file.length - start), at: nil)
+        if !bed.isPlaying {
+            bed.play()
+        }
+    }
+
+    func clearTones() {
+        bed.stop()
+    }
+
+    func doubleTap() {
+        haptics.impactOccurred()
+        Task { [haptics] in
+            try? await Task.sleep(for: .milliseconds(150))
+            haptics.impactOccurred()
+        }
     }
 
     func stop() {
@@ -92,7 +141,9 @@ final class CuriousAudio: CuriousVoice {
 
     func release() {
         node.stop()
+        bed.stop()
         engine.stop()
+        isTaken = false
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         } catch {
@@ -104,6 +155,17 @@ final class CuriousAudio: CuriousVoice {
         interrupted = handler
     }
 
+    private func startAgain() -> Bool {
+        do {
+            try AVAudioSession.sharedInstance().setActive(true)
+            try engine.start()
+            return true
+        } catch {
+            Self.logger.error("Couldn't start the audio again: \(error)")
+            return false
+        }
+    }
+
     /// Takes the audio for the session the first time a line plays, then keeps the engine running between lines.
     private func start(with format: AVAudioFormat) -> Bool {
         if engine.isRunning {
@@ -113,7 +175,9 @@ final class CuriousAudio: CuriousVoice {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
             try AVAudioSession.sharedInstance().setActive(true)
             engine.connect(node, to: engine.mainMixerNode, format: format)
+            engine.connect(bed, to: engine.mainMixerNode, format: format)
             try engine.start()
+            isTaken = true
             return true
         } catch {
             Self.logger.error("Couldn't start the voice: \(error)")

@@ -41,4 +41,12 @@ struct LighterTally: Equatable {
             defaultValue: "Getting curious felt lighter **\(lighter) of your last\u{00A0}\(total)** times.",
         ))
     }
+
+    /// Breathe's own line: "Breathing felt lighter **4 of your last 6** times.", written like Get curious's.
+    var breatheSentence: AttributedString {
+        AttributedString(localized: LocalizedStringResource(
+            "tool.breathe.finish.lighterTally",
+            defaultValue: "Breathing felt lighter **\(lighter) of your last\u{00A0}\(total)** times.",
+        ))
+    }
 }

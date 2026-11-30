@@ -30,7 +30,7 @@ struct CuriousStartView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                CuriousRoundButton(
+                StageRoundButton(
                     systemImage: "xmark",
                     label: LocalizedStringResource("tool.close", defaultValue: "Close"),
                 ) {
@@ -46,7 +46,7 @@ struct CuriousStartView: View {
 
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(LocalizedStringResource("tool.curious.quickTool", defaultValue: "Quick tool"))
+                    Text(LocalizedStringResource("tool.guided.quickTool", defaultValue: "Quick tool"))
                         .font(.theme(.subheadline))
                         .foregroundStyle(.theme(.stageInkSecondary))
                     Text(QuickTool.curious.name)
@@ -80,7 +80,7 @@ struct CuriousStartView: View {
                                 "tool.curious.start.silent",
                                 defaultValue: "Silent: read along, vibrates each step",
                             )
-                            : LocalizedStringResource("tool.curious.start.voice", defaultValue: "With voice"))
+                            : LocalizedStringResource("tool.guided.start.voice", defaultValue: "With voice"))
                     } icon: {
                         Image(systemName: model.isSilent ? "speaker.slash" : "speaker.wave.2")
                     }
@@ -97,7 +97,7 @@ struct CuriousStartView: View {
                     model.begin(now: .now)
                 } label: {
                     Label {
-                        Text(LocalizedStringResource("tool.curious.begin", defaultValue: "Begin"))
+                        Text(LocalizedStringResource("tool.guided.begin", defaultValue: "Begin"))
                     } icon: {
                         Image(systemName: "play.fill")
                     }
@@ -155,26 +155,6 @@ extension SessionLength {
         case .short: LocalizedStringResource("tool.curious.length.short.time", defaultValue: "90 sec")
         case .full: LocalizedStringResource("tool.curious.length.full.time", defaultValue: "3 min")
         }
-    }
-}
-
-/// A round button on the stage: Close, the speaker, End, previous and next.
-struct CuriousRoundButton: View {
-    let systemImage: String
-    let label: LocalizedStringResource
-    var size: CGFloat = 44
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: size > 44 ? 20 : 16, weight: .bold))
-                .frame(width: size, height: size)
-                .background(.theme(.stageSoft), in: .circle)
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(label))
     }
 }
 

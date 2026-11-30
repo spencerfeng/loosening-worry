@@ -17,9 +17,8 @@ final class BeKindViewModelTests {
         run = ToolRunViewModel(
             tool: .beKind,
             now: start,
-            lengths: ToolLengths(defaults: defaults),
-            curious: CuriousChoices(defaults: defaults),
-            voice: FakeCuriousVoice(),
+            choices: GuidedChoices(defaults: defaults),
+            sound: FakeGuidedSound(),
             sessions: sessions,
         )
         container = try AppModelContainer.make(inMemory: true)

@@ -1,8 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Add your own" : {},
-    "All done" : {},
+    "Add your own" : {
+
+    },
+    "All done" : {
+
+    },
     "area.family" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -300,8 +304,12 @@
         }
       }
     },
-    "Choose below" : {},
-    "Closed" : {},
+    "Choose below" : {
+
+    },
+    "Closed" : {
+
+    },
     "edit.add.cancel" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -929,7 +937,9 @@
         }
       }
     },
-    "Home" : {},
+    "Home" : {
+
+    },
     "home.banner.choose" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1216,7 +1226,9 @@
         }
       }
     },
-    "Insights" : {},
+    "Insights" : {
+
+    },
     "insights.busiest" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2035,7 +2047,9 @@
         }
       }
     },
-    "Learn" : {},
+    "Learn" : {
+
+    },
     "learn.minutes" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2432,7 +2446,9 @@
         }
       }
     },
-    "Log a loop" : {},
+    "Log a loop" : {
+
+    },
     "log.addOwn.notSaved" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3516,7 +3532,9 @@
         }
       }
     },
-    "Not answered yet" : {},
+    "Not answered yet" : {
+
+    },
     "onboarding.continue" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -3913,7 +3931,9 @@
         }
       }
     },
-    "Open" : {},
+    "Open" : {
+
+    },
     "option.addOwn.add" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -5980,13 +6000,111 @@
         }
       }
     },
-    "tool.breathe.count" : {
+    "tool.breathe.anotherMinute" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Breath %1$lld of %2$lld"
+            "value" : "Another minute"
+          }
+        }
+      }
+    },
+    "tool.breathe.breaths" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld breath"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld breaths"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tool.breathe.finish.heavier" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Some moments are just hard, and that’s okay. Looking at the feeling might help more than breathing past it."
+          }
+        }
+      }
+    },
+    "tool.breathe.finish.lighter" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your body got the message. Slow breaths out really do settle it."
+          }
+        }
+      }
+    },
+    "tool.breathe.finish.lighterTally" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Breathing felt lighter **%1$lld of your last %2$lld** %#@times@."
+          },
+          "substitutions" : {
+            "times" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "time"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "times"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tool.breathe.finish.same" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That’s fine. Breathing slowly still helps, even when it doesn’t feel like much."
+          }
+        }
+      }
+    },
+    "tool.breathe.header" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quick tool · %lld min"
           }
         }
       }
@@ -6002,6 +6120,72 @@
         }
       }
     },
+    "tool.breathe.line.end" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That’s it. Let your breath find its own pace again."
+          }
+        }
+      }
+    },
+    "tool.breathe.line.in" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Breathe in…"
+          }
+        }
+      }
+    },
+    "tool.breathe.line.intro" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let your shoulders drop. Follow the circle: in as it grows, out as it shrinks."
+          }
+        }
+      }
+    },
+    "tool.breathe.line.notice" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Notice the air, cooler in, warmer out."
+          }
+        }
+      }
+    },
+    "tool.breathe.line.out" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "And out…"
+          }
+        }
+      }
+    },
+    "tool.breathe.line.wander" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If your mind wanders, that’s okay. Just come back."
+          }
+        }
+      }
+    },
     "tool.breathe.name" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6009,28 +6193,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Breathe"
-          }
-        }
-      }
-    },
-    "tool.breathe.natural" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "If the pace feels off, just breathe naturally and watch the circle."
-          }
-        }
-      }
-    },
-    "tool.breathe.notice" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Notice the air: a little cooler coming in, warmer going out."
           }
         }
       }
@@ -6046,13 +6208,189 @@
         }
       }
     },
-    "tool.breathe.pace" : {
+    "tool.breathe.pace.gentle" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "In for 4 · out for 6"
+            "value" : "Gentle 3·5"
+          }
+        }
+      }
+    },
+    "tool.breathe.pace.gentle.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In for 3, out for 5. Easier if 4·6 feels long"
+          }
+        }
+      }
+    },
+    "tool.breathe.pace.line" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In for %1$lld · out for %2$lld"
+          }
+        }
+      }
+    },
+    "tool.breathe.pace.steady" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Steady 4·6"
+          }
+        }
+      }
+    },
+    "tool.breathe.pace.steady.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In for 4, out for 6"
+          }
+        }
+      }
+    },
+    "tool.breathe.paceLabel" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pace"
+          }
+        }
+      }
+    },
+    "tool.breathe.silentNote" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Silent · one tap to breathe in, two to breathe out"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sound"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound.silent" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Silent"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound.silent.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No sound. One tap to breathe in, two to breathe out"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound.silentLabel" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sound: Silent. Tap to change"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound.voice" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Voice"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound.voice.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A voice guides the first breaths, then a soft ocean"
+          }
+        }
+      }
+    },
+    "tool.breathe.sound.voiceLabel" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sound: Voice. Tap to change"
+          }
+        }
+      }
+    },
+    "tool.breathe.start.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slow, longer breaths out tell your body it’s safe. Works with your eyes closed."
+          }
+        }
+      }
+    },
+    "tool.breathe.status" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Breath %1$lld of %2$lld · %3$@ left"
+          }
+        }
+      }
+    },
+    "tool.breathe.tryCurious.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Look at the feeling itself, 90 sec"
           }
         }
       }
@@ -6079,28 +6417,6 @@
         }
       }
     },
-    "tool.curious.begin" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Begin"
-          }
-        }
-      }
-    },
-    "tool.curious.end" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "End session"
-          }
-        }
-      }
-    },
     "tool.curious.finish" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6108,17 +6424,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Finish"
-          }
-        }
-      }
-    },
-    "tool.curious.finish.detail" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Compared with when you started."
           }
         }
       }
@@ -6397,17 +6702,6 @@
         }
       }
     },
-    "tool.curious.quickTool" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Quick tool"
-          }
-        }
-      }
-    },
     "tool.curious.silentNote" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -6448,17 +6742,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Silent: read along, vibrates each step"
-          }
-        }
-      }
-    },
-    "tool.curious.start.voice" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "With voice"
           }
         }
       }
@@ -6755,6 +7038,61 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Try %@"
+          }
+        }
+      }
+    },
+    "tool.guided.begin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Begin"
+          }
+        }
+      }
+    },
+    "tool.guided.end" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "End session"
+          }
+        }
+      }
+    },
+    "tool.guided.finish.detail" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compared with when you started."
+          }
+        }
+      }
+    },
+    "tool.guided.quickTool" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quick tool"
+          }
+        }
+      }
+    },
+    "tool.guided.start.voice" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With voice"
           }
         }
       }
@@ -7151,61 +7489,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "tool.start" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Start"
-          }
-        }
-      }
-    },
-    "tool.time" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Time"
-          }
-        }
-      }
-    },
-    "tool.time.breathValue" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@ of %3$@"
-          }
-        }
-      }
-    },
-    "tool.time.ofLength" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@"
-          }
-        }
-      }
-    },
-    "tool.time.value" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ of %2$@"
           }
         }
       }

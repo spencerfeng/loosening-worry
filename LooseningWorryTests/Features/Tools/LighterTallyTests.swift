@@ -41,4 +41,19 @@ struct LighterTallyTests {
 
         #expect(String(text.characters) == "Getting curious felt lighter 1 of your last\u{00A0}1 time.")
     }
+
+    @Test
+    func `for Breathe it says breathing felt lighter, of your last times`() {
+        let text = LighterTally(lighter: 4, total: 6).breatheSentence
+
+        #expect(String(text.characters) == "Breathing felt lighter 4 of your last\u{00A0}6 times.")
+        #expect(boldRuns(in: text) == ["4 of your last\u{00A0}6"])
+    }
+
+    @Test
+    func `for Breathe the singular comes from the catalog too`() {
+        let text = LighterTally(lighter: 1, total: 1).breatheSentence
+
+        #expect(String(text.characters) == "Breathing felt lighter 1 of your last\u{00A0}1 time.")
+    }
 }

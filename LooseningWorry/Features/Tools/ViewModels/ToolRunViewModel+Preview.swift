@@ -8,9 +8,8 @@
             ToolRunViewModel(
                 tool: tool,
                 now: .now,
-                lengths: .standard,
-                curious: .standard,
-                voice: CuriousAudio(),
+                choices: .standard,
+                sound: GuidedAudio(),
                 sessions: SessionStore(context: AppModelContainer.preview.mainContext),
             )
         }

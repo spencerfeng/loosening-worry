@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct CuriousPlayerTests {
     let start = Date(timeIntervalSince1970: 1_793_000_000)
-    let voice = FakeCuriousVoice()
+    let voice = FakeGuidedSound()
 
     func player(_ length: SessionLength = .short, silent: Bool = false) -> CuriousPlayer {
         CuriousPlayer(length: length, silent: silent, voice: voice)

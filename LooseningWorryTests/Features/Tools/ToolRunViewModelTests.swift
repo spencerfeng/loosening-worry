@@ -5,27 +5,24 @@ import Testing
 @MainActor
 final class ToolRunViewModelTests {
     let start = Date(timeIntervalSince1970: 1_793_000_000)
-    /// Each test gets its own defaults for the remembered lengths, so nothing leaks between tests or into the app.
+    /// Each test gets its own defaults for the remembered choices, so nothing leaks between tests or into the app.
     private let suiteName = "ToolRunViewModelTests.\(UUID().uuidString)"
-    private let lengths: ToolLengths
-    let choices: CuriousChoices
+    let choices: GuidedChoices
     let sessions = FakeSessionRecorder()
-    let voice = FakeCuriousVoice()
+    let voice = FakeGuidedSound()
 
     init() throws {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
-        lengths = ToolLengths(defaults: defaults)
-        choices = CuriousChoices(defaults: defaults)
+        choices = GuidedChoices(defaults: defaults)
     }
 
-    /// A run of `tool` opened at the start, with the tests' own stored lengths and a stand-in voice.
+    /// A run of `tool` opened at the start, with the tests' own stored choices and a stand-in voice.
     func model(_ tool: QuickTool, loop: Loop? = nil, meeting trigger: OptionChoice? = nil) -> ToolRunViewModel {
         ToolRunViewModel(
             tool: tool,
             now: start,
-            lengths: lengths,
-            curious: choices,
-            voice: voice,
+            choices: choices,
+            sound: voice,
             sessions: sessions,
             loop: loop,
             meeting: trigger,
@@ -33,12 +30,11 @@ final class ToolRunViewModelTests {
     }
 
     isolated deinit {
-        lengths.defaults.removePersistentDomain(forName: suiteName)
+        choices.defaults.removePersistentDomain(forName: suiteName)
     }
 
     @Test(arguments: [
-        (QuickTool.breathe, Duration.seconds(60)),
-        (.noteIt, .seconds(90)),
+        (QuickTool.noteIt, Duration.seconds(90))
     ])
     func `a tool opens ready but stopped, with nothing elapsed, for its own length`(tool: QuickTool, length: Duration) {
         let model = model(tool)
@@ -46,7 +42,6 @@ final class ToolRunViewModelTests {
         #expect(model.tool == tool)
         #expect(model.length == length)
         #expect(model.elapsed == .zero)
-        #expect(model.progress == 0)
         #expect(model.stage == .running)
         #expect(model.isPaused)
         #expect(model.hasStarted == false)
@@ -55,7 +50,7 @@ final class ToolRunViewModelTests {
     /// The person starts the timer when they're ready, not when the tool opens.
     @Test
     func `the timer waits for Play`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
 
         model.tick(now: start.addingTimeInterval(30))
         #expect(model.elapsed == .zero)
@@ -68,19 +63,8 @@ final class ToolRunViewModelTests {
     }
 
     @Test
-    func `as time passes, the timer and the progress bar move`() {
-        let model = model(.breathe)
-        model.play(now: start)
-
-        model.tick(now: start.addingTimeInterval(24))
-
-        #expect(model.elapsed == .seconds(24))
-        #expect(model.progress == 0.4)
-    }
-
-    @Test
     func `pausing stops the timer, and resuming carries on from where it was`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
 
         model.pause(now: start.addingTimeInterval(10))
@@ -95,26 +79,8 @@ final class ToolRunViewModelTests {
     }
 
     @Test
-    func `when the time is up, the run moves to the finish screen and the timer stops at the length`() {
-        let model = model(.breathe)
-        model.play(now: start)
-
-        model.tick(now: start.addingTimeInterval(59))
-        #expect(model.stage == .running)
-
-        model.tick(now: start.addingTimeInterval(61))
-        #expect(model.stage == .finished)
-        #expect(model.finishedOnTime)
-        #expect(model.elapsed == .seconds(60))
-        #expect(model.progress == 1)
-
-        model.tick(now: start.addingTimeInterval(90))
-        #expect(model.elapsed == .seconds(60))
-    }
-
-    @Test
     func `ending early moves to the finish screen and keeps the time spent`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
 
         model.end(now: start.addingTimeInterval(20))
@@ -126,7 +92,7 @@ final class ToolRunViewModelTests {
 
     @Test
     func `the finish screen starts with no answer, and the answer can be changed`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
         #expect(model.outcome == nil)
@@ -155,7 +121,7 @@ final class ToolRunViewModelTests {
 
     @Test(arguments: [ToolOutcome?.none, .lighter, .same])
     func `only feeling heavier suggests another tool`(feeling: ToolOutcome?) {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(30))
 
@@ -168,16 +134,16 @@ final class ToolRunViewModelTests {
 
     @Test
     func `another tool from the finish screen opens fresh, waiting for Play`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
         model.pause(now: start.addingTimeInterval(10))
         model.end(now: start.addingTimeInterval(20))
         model.choose(.heavier)
         let later = start.addingTimeInterval(100)
 
-        model.start(.breathe, now: later)
+        model.start(.noteIt, now: later)
         model.tick(now: later)
-        #expect(model.tool == .breathe)
+        #expect(model.tool == .noteIt)
         #expect(model.stage == .running)
         #expect(model.hasStarted == false)
         #expect(model.elapsed == .zero)
@@ -191,7 +157,7 @@ final class ToolRunViewModelTests {
     /// A finished run stays finished, whatever plays it again, such as coming back to the app.
     @Test
     func `a finished run can't be played again`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
         model.end(now: start.addingTimeInterval(20))
 
@@ -229,7 +195,7 @@ final class ToolRunViewModelTests {
 
     @Test
     func `a Be kind run opened from the finish screen starts straight away`() {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.end(now: start.addingTimeInterval(20))
         let later = start.addingTimeInterval(100)
 
@@ -240,7 +206,7 @@ final class ToolRunViewModelTests {
     }
 
     /// Leaving the app pauses every tool; coming back carries on only where there's no Play to tap.
-    @Test(arguments: [(QuickTool.breathe, true), (.noteIt, true), (.beKind, false)])
+    @Test(arguments: [(QuickTool.noteIt, true), (.beKind, false)])
     func `after leaving the app, only Be kind carries on by itself`(tool: QuickTool, staysPaused: Bool) {
         let model = model(tool)
         model.play(now: start)
@@ -256,7 +222,7 @@ final class ToolRunViewModelTests {
     /// Only running out of time counts as finishing on time; End is the person's own doing, even at the last second.
     @Test(arguments: [59.0, 60.0, 75.0])
     func `ending is never finishing on time`(endsAt seconds: Double) {
-        let model = model(.breathe)
+        let model = model(.noteIt)
         model.play(now: start)
 
         model.end(now: start.addingTimeInterval(seconds))
@@ -268,8 +234,10 @@ final class ToolRunViewModelTests {
     @Test
     func `another tool from the finish screen hasn't finished on time`() {
         let model = model(.breathe)
-        model.play(now: start)
-        model.tick(now: start.addingTimeInterval(60))
+        model.begin(now: start)
+        model.tick(now: start.addingTimeInterval(64.7))
+        model.tick(now: start.addingTimeInterval(68.7))
+        #expect(model.finishedOnTime)
 
         model.start(.noteIt, now: start.addingTimeInterval(70))
 
@@ -277,11 +245,8 @@ final class ToolRunViewModelTests {
     }
 
     @Test
-    func `a Be kind run has no progress bar to fill and ends on End with the time spent`() {
+    func `a Be kind run ends on End with the time spent`() {
         let model = model(.beKind)
-
-        model.tick(now: start.addingTimeInterval(40))
-        #expect(model.progress == 0)
 
         model.end(now: start.addingTimeInterval(45))
         #expect(model.stage == .finished)

@@ -17,16 +17,6 @@ extension ToolRunViewModelTests {
         #expect(session.durationSeconds == 60)
     }
 
-    @Test
-    func `a run that ends on time is saved too`() {
-        let model = model(.breathe)
-        model.play(now: start)
-
-        model.tick(now: start.addingTimeInterval(61))
-
-        #expect(sessions.sessions.map(\.durationSeconds) == [60])
-    }
-
     /// Ending before starting isn't a session; nor is closing, which never reaches the finish screen.
     @Test
     func `a run ended before it started saves nothing`() {
@@ -72,7 +62,7 @@ extension ToolRunViewModelTests {
         model.choose(.heavier)
 
         model.start(.breathe, now: start.addingTimeInterval(40))
-        model.play(now: start.addingTimeInterval(40))
+        model.begin(now: start.addingTimeInterval(40))
         model.end(now: start.addingTimeInterval(70))
         model.choose(.lighter)
 
@@ -161,7 +151,7 @@ extension ToolRunViewModelTests {
         model.end(now: start.addingTimeInterval(30))
 
         model.start(.breathe, now: start.addingTimeInterval(40))
-        model.play(now: start.addingTimeInterval(40))
+        model.begin(now: start.addingTimeInterval(40))
         model.end(now: start.addingTimeInterval(70))
 
         #expect(sessions.sessions.allSatisfy { $0.loop === loop })

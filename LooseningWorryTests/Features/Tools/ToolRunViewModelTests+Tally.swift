@@ -116,7 +116,7 @@ extension ToolRunViewModelTests {
         model.choose(.lighter)
 
         model.start(.breathe, now: start.addingTimeInterval(40))
-        model.play(now: start.addingTimeInterval(40))
+        model.begin(now: start.addingTimeInterval(40))
         model.end(now: start.addingTimeInterval(70))
         model.choose(.lighter)
 
@@ -163,14 +163,15 @@ extension ToolRunViewModelTests {
 
     /// A late tick mustn't finish the run again, reading back the answer just saved and counting it twice.
     @Test
-    func `a tick after a timed run ends doesn't count its answer twice`() {
+    func `a tick after a guided run ends doesn't count its answer twice`() {
         sessions.saveEarlier(.breathe, outcomes: [.lighter, .lighter])
         let model = model(.breathe)
-        model.play(now: start)
-        model.tick(now: start.addingTimeInterval(61))
+        model.begin(now: start)
+        model.tick(now: start.addingTimeInterval(64.7))
+        model.tick(now: start.addingTimeInterval(68.7))
         model.choose(.lighter)
 
-        model.tick(now: start.addingTimeInterval(62))
+        model.tick(now: start.addingTimeInterval(69))
 
         #expect(model.lighterTally == LighterTally(lighter: 3, total: 3))
     }

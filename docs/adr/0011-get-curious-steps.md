@@ -39,3 +39,6 @@ Get curious v2 boards replace it with a calm voice saying one line at a time.
 - Rewording a line means a new clip as well as a new caption; the captions are exactly what the voice says.
 - Short's pauses were lengthened to 4, 22, 22, 12 and 4 seconds so that, with the slower clips, it runs about 90
   seconds, as its label says.
+- ADR 0012 (Breathe) renamed the shared parts named here: `CuriousChoices`, `CuriousAudio` and `CuriousVoice` are now
+  `GuidedChoices`, `GuidedAudio` and `GuidedVoice`. A change of audio output, such as headphones plugged in, now
+  pauses the session too.

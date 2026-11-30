@@ -18,7 +18,7 @@ struct SessionStoreTests {
 
     @Test
     func `a session is saved with its tool, when it started and how long it ran`() throws {
-        try store.record(.breathe, startedAt: start, duration: .seconds(61.6), loop: nil, curious: nil)
+        try store.record(.breathe, startedAt: start, duration: .seconds(61.6), loop: nil, guided: nil)
 
         let session = try #require(try container.mainContext.fetch(FetchDescriptor<ToolSession>()).first)
         #expect(session.tool == .breathe)
@@ -31,7 +31,7 @@ struct SessionStoreTests {
     @Test
     func `a Get curious session keeps its length, its mode and how far it got`() throws {
         let run = CuriousRun(length: .full, silent: true, stepsCompleted: 4)
-        try store.record(.curious, startedAt: start, duration: .seconds(70), loop: nil, curious: run)
+        try store.record(.curious, startedAt: start, duration: .seconds(70), loop: nil, guided: .curious(run))
 
         let session = try #require(try ModelContext(container).fetch(FetchDescriptor<ToolSession>()).first)
         #expect(session.length == .full)
@@ -40,8 +40,21 @@ struct SessionStoreTests {
     }
 
     @Test
+    func `a Breathe session keeps its length, pace, mode and how far it got`() throws {
+        let run = BreatheRun(minutes: 3, pace: .gentle35, silent: true, breathsPlanned: 22, breathsCompleted: 9)
+        try store.record(.breathe, startedAt: start, duration: .seconds(80), loop: nil, guided: .breathe(run))
+
+        let session = try #require(try ModelContext(container).fetch(FetchDescriptor<ToolSession>()).first)
+        #expect(session.minutes == 3)
+        #expect(session.pace == .gentle35)
+        #expect(session.silent)
+        #expect(session.breathsPlanned == 22)
+        #expect(session.breathsCompleted == 9)
+    }
+
+    @Test
     func `other tools have no length, and nothing for Get curious`() throws {
-        try store.record(.breathe, startedAt: start, duration: .seconds(60), loop: nil, curious: nil)
+        try store.record(.breathe, startedAt: start, duration: .seconds(60), loop: nil, guided: nil)
 
         let session = try #require(try ModelContext(container).fetch(FetchDescriptor<ToolSession>()).first)
         #expect(session.length == nil)
@@ -54,7 +67,13 @@ struct SessionStoreTests {
     @Test
     func `a new loop belonging to a session is saved with it, and so is its result`() throws {
         let loop = Loop.sample(trigger: OptionChoice(.work, label: "Work"))
-        let session = try store.record(.curious, startedAt: start, duration: .seconds(90), loop: loop, curious: nil)
+        let session = try store.record(
+            .curious,
+            startedAt: start,
+            duration: .seconds(90),
+            loop: loop,
+            guided: nil,
+        )
         loop.setResult(ToolOutcome.lighter.asResult)
         try store.setOutcome(.lighter, on: session)
 
@@ -65,7 +84,13 @@ struct SessionStoreTests {
 
     @Test
     func `the feeling answered is saved with the session, and a changed answer replaces it`() throws {
-        let session = try store.record(.curious, startedAt: start, duration: .seconds(90), loop: nil, curious: nil)
+        let session = try store.record(
+            .curious,
+            startedAt: start,
+            duration: .seconds(90),
+            loop: nil,
+            guided: nil,
+        )
 
         try store.setOutcome(.lighter, on: session)
         try store.setOutcome(.same, on: session)
@@ -77,12 +102,30 @@ struct SessionStoreTests {
     /// One per run, so a run left unanswered still counts toward the finish screen's total.
     @Test
     func `a tool's feelings are one per run of it, unanswered ones included`() throws {
-        let first = try store.record(.curious, startedAt: start, duration: .seconds(90), loop: nil, curious: nil)
+        let first = try store.record(
+            .curious,
+            startedAt: start,
+            duration: .seconds(90),
+            loop: nil,
+            guided: nil,
+        )
         try store.setOutcome(.lighter, on: first)
-        try store.record(.curious, startedAt: start, duration: .seconds(90), loop: nil, curious: nil)
-        let breathe = try store.record(.breathe, startedAt: start, duration: .seconds(60), loop: nil, curious: nil)
+        try store.record(.curious, startedAt: start, duration: .seconds(90), loop: nil, guided: nil)
+        let breathe = try store.record(
+            .breathe,
+            startedAt: start,
+            duration: .seconds(60),
+            loop: nil,
+            guided: nil,
+        )
         try store.setOutcome(.heavier, on: breathe)
-        let last = try store.record(.curious, startedAt: start, duration: .seconds(90), loop: nil, curious: nil)
+        let last = try store.record(
+            .curious,
+            startedAt: start,
+            duration: .seconds(90),
+            loop: nil,
+            guided: nil,
+        )
         try store.setOutcome(.same, on: last)
 
         let outcomes = try store.outcomes(for: .curious)
@@ -100,7 +143,7 @@ struct SessionStoreTests {
         )
         container.mainContext.insert(loop)
 
-        try store.record(.curious, startedAt: start, duration: .seconds(90), loop: loop, curious: nil)
+        try store.record(.curious, startedAt: start, duration: .seconds(90), loop: loop, guided: nil)
 
         #expect(loop.toolSessions?.count == 1)
     }

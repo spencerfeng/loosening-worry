@@ -3,12 +3,13 @@ import Observation
 import os
 
 /// One run of a tool in the shared shell: its timer, then the finish screen's "How do you feel now?". The person
-/// starts the timer, with Play or a tool's first tap, except in a paged tool, whose time runs from when it opens. Get
-/// curious opens on a start screen instead, choosing Short or Full and voice or silent, and Begin plays its steps.
+/// starts the timer, with Play or a tool's first tap, except in a paged tool, whose time runs from when it opens. A
+/// guided tool opens on a start screen instead: Get curious chooses Short or Full and voice or silent, and Begin plays
+/// its steps; Breathe chooses its length, pace and sound, and Begin plays its breaths.
 @Observable @MainActor
 final class ToolRunViewModel {
     enum Stage {
-        /// Get curious's start screen, before Begin.
+        /// A guided tool's start screen, before Begin.
         case choosing
         case running, finished
     }
@@ -25,22 +26,24 @@ final class ToolRunViewModel {
     private(set) var outcome: ToolOutcome?
     /// Whether the timer has been started yet, so Play can say Start rather than Resume.
     private(set) var hasStarted = false
-    /// Whether the run ended because its time was up, or Get curious's last step was over, rather than on End.
+    /// Whether the run ended because its guided session was over, rather than on End.
     private(set) var finishedOnTime = false
-    /// How long the run is meant to last: the tool's own, or the one the person chose. A stepped or paged tool has
-    /// none.
+    /// How long the run is meant to last: Note it's target. A guided or paged tool has none.
     private(set) var length: Duration?
     /// The session, or the answer given on the finish screen, couldn't be saved; the finish screen says which.
     private(set) var saveFailure: SaveFailure?
-    /// Get curious's session, from Begin until the run closes; `nil` for the other tools.
-    private(set) var player: CuriousPlayer?
-    /// Get curious's length, chosen on the start screen and kept for next time. Held here as well as in `curious`,
+    /// The guided session, Get curious's or Breathe's, from Begin until the run closes; `nil` for the other tools.
+    private(set) var guided: any GuidedPlayer?
+    /// Get curious's length, chosen on the start screen and kept for next time. Held here as well as in `choices`,
     /// which the start screen can't observe.
     private(set) var curiousLength: SessionLength
+    /// Breathe's length in minutes and its pace, chosen on its start screen and kept for next time, held here for the
+    /// same reason as `curiousLength`.
+    private(set) var breatheMinutes: Int
+    private(set) var breathePace: BreathPace
 
-    private let lengths: ToolLengths
-    private let curious: CuriousChoices
-    private let voice: any CuriousVoice
+    private let choices: GuidedChoices
+    private let sound: any GuidedSound
     private let sessions: any SessionRecording
     /// The loop just logged, for a tool started from Nice catch.
     private let loop: Loop?
@@ -61,12 +64,9 @@ final class ToolRunViewModel {
     private var runningSince: Date?
     /// The time run before the last pause.
     private var elapsedBefore = Duration.zero
-    /// The motion clock's counterparts, which go on counting past a timed tool's length.
-    private var motionSince: Date?
-    private var motionBefore = Duration.zero
     /// The mode chosen on the start screen, held here for the same reason as `curiousLength`.
     private var silentChoice: Bool
-    /// Whether leaving the app paused a silent Get curious session, which coming back then resumes.
+    /// Whether leaving the app paused a guided session, which coming back then resumes.
     private var pausedByLeaving = false
     /// This tool's outcomes from before this run, one per run and `nil` for one left unanswered, read as it finishes.
     private var earlierOutcomes: [ToolOutcome?] = []
@@ -74,25 +74,25 @@ final class ToolRunViewModel {
     init(
         tool: QuickTool,
         now: Date,
-        lengths: ToolLengths,
-        curious: CuriousChoices,
-        voice: any CuriousVoice,
+        choices: GuidedChoices,
+        sound: any GuidedSound,
         sessions: any SessionRecording,
         loop: Loop? = nil,
         meeting trigger: OptionChoice? = nil,
     ) {
         self.tool = tool
-        self.lengths = lengths
-        self.curious = curious
-        self.voice = voice
+        self.choices = choices
+        self.sound = sound
         self.sessions = sessions
         self.loop = loop
         meetingTrigger = trigger
-        curiousLength = curious.length
-        silentChoice = curious.silent
+        curiousLength = choices.curiousLength
+        silentChoice = choices.silent(for: tool)
+        breatheMinutes = choices.breatheMinutes
+        breathePace = choices.breathePace
         open(tool, now: now)
         // Headphones unplugged or a call: the session waits for the person, as audio apps do.
-        voice.onInterruption { [weak self] in
+        sound.onInterruption { [weak self] in
             self?.pause(now: .now)
         }
     }
@@ -104,44 +104,26 @@ final class ToolRunViewModel {
     }
 
     var isPaused: Bool {
-        if let player {
-            return stage == .running && player.isPaused
+        if let guided {
+            return stage == .running && guided.isPaused
         }
         return stage == .running && runningSince == nil
     }
 
-    /// The lengths the person can choose between before starting; one or none means there's no choice.
-    var lengthOptions: [Duration] {
-        tool.lengthOptions
-    }
-
-    /// Whether Get curious shows its lines with a vibration instead of speaking them; kept for next time.
+    /// Whether a guided tool vibrates instead of speaking; kept for next time, apart for each tool.
     var isSilent: Bool {
-        player?.isSilent ?? silentChoice
+        guided?.isSilent ?? silentChoice
     }
 
-    /// Where the breathing is, for Breathe; `nil` for the other tools.
-    var breath: Breath? {
-        guard tool == .breathe else { return nil }
-        return BreathPattern.breath(at: elapsed, of: breathCount)
-    }
-
-    /// How many breaths the run holds, for Breathe's "Breath 3 of 18".
+    /// How many breaths Breathe's length holds at its pace, for the start screen's "18 breaths".
     var breathCount: Int {
-        guard tool == .breathe, let length else { return 0 }
-        return BreathPattern.breaths(in: length)
+        BreathePlan.breaths(minutes: breatheMinutes, pace: breathePace)
     }
 
     /// Whether a counted tool has run past its target length, which it carries on past until End.
     var isPastLength: Bool {
         guard let length else { return false }
         return elapsed > length
-    }
-
-    /// How far through the run, from 0 to 1, for a timed tool's progress bar.
-    var progress: Double {
-        guard let length else { return 0 }
-        return min(elapsed / length, 1)
     }
 
     /// How often this tool has left the person lighter, counting the answer showing now. A run that wasn't saved
@@ -151,65 +133,52 @@ final class ToolRunViewModel {
         return LighterTally(outcomes: earlierOutcomes + [outcome])
     }
 
-    /// After feeling heavier, a tool to try next: Breathe, or Get curious after Breathe.
+    /// A tool to try next: after feeling heavier, Breathe; after Breathe, Get curious, if it didn't leave the person
+    /// lighter.
     var suggestedTool: QuickTool? {
-        guard outcome == .heavier else { return nil }
-        return tool == .breathe ? .curious : .breathe
-    }
-
-    /// The time spent running as of `now`, without changing anything, for animations: smooth, stopping where it is
-    /// on pause, and going on past a timed tool's length.
-    func motionTime(at now: Date) -> Duration {
-        Self.time(before: motionBefore, since: motionSince, until: now)
+        if tool == .breathe {
+            return outcome == .same || outcome == .heavier ? .curious : nil
+        }
+        return outcome == .heavier ? .breathe : nil
     }
 
     /// Brings the timer up to `now`; the shell calls it a few times a second.
     func tick(now: Date) {
-        if let player {
-            player.tick(now: now)
-            if player.isFinished, stage == .running {
+        if let guided {
+            guided.tick(now: now)
+            if guided.isFinished, stage == .running {
                 finishedOnTime = true
                 finish(now: now)
             }
             return
         }
-        let unclamped = Self.time(before: elapsedBefore, since: runningSince, until: now)
         advance(to: now)
-        // Only a timed tool ends on time; a counted one runs on past its target until End.
-        if tool.pacing == .timed, let length, elapsed == length {
-            finishedOnTime = true
-            // At the moment the time ran out, not the tick that noticed it a little later.
-            let overshoot = max(unclamped - length, .zero) / .seconds(1)
-            finish(now: now.addingTimeInterval(-overshoot))
-        }
     }
 
     func pause(now: Date) {
         guard stage == .running else { return }
-        if let player {
-            player.pause(now: now)
+        if let guided {
+            guided.pause(now: now)
             return
         }
         advance(to: now)
         elapsedBefore = elapsed
         runningSince = nil
-        motionBefore = motionTime(at: now)
-        motionSince = nil
     }
 
-    /// Leaving the app pauses the run, so it doesn't carry on unseen; a Get curious session with voice carries on, as
-    /// it's listened to, with the screen locked too. Voice whose audio isn't running pauses like silent, as iOS would
-    /// put the app to sleep mid-session.
+    /// Leaving the app pauses the run, so it doesn't carry on unseen; a guided session with voice carries on, as it's
+    /// listened to, with the screen locked too. Voice whose audio isn't running pauses like silent, as iOS would put
+    /// the app to sleep mid-session.
     func leaveApp(now: Date) {
-        if let player {
-            guard player.isSilent || !voice.isActive, !isPaused else { return }
+        if let guided {
+            guard guided.isSilent || !sound.isActive, !isPaused else { return }
             pausedByLeaving = true
         }
         pause(now: now)
     }
 
-    /// Coming back, a paged tool carries on by itself, having no Play to tap, as does a Get curious session that
-    /// leaving paused; the others wait for the person.
+    /// Coming back, a paged tool carries on by itself, having no Play to tap, as does a guided session that leaving
+    /// paused; the others wait for the person.
     func returnToApp(now: Date) {
         if pausedByLeaving {
             pausedByLeaving = false
@@ -221,19 +190,11 @@ final class ToolRunViewModel {
     /// Play: starts the timer, or carries on after a pause.
     func play(now: Date) {
         guard isPaused else { return }
-        if let player {
-            player.resume(now: now)
+        if let guided {
+            guided.resume(now: now)
             return
         }
         run(from: now)
-    }
-
-    /// Chooses how long the run lasts. Only before it starts, and only a length the tool offers; it's remembered for
-    /// next time.
-    func chooseLength(_ length: Duration) {
-        guard !hasStarted, lengthOptions.contains(length) else { return }
-        self.length = length
-        lengths.remember(length, for: tool)
     }
 
     /// Opens `tool` fresh in place of the run that just finished.
@@ -273,12 +234,12 @@ final class ToolRunViewModel {
     /// Everything as a fresh run of `tool` has it.
     private func open(_ tool: QuickTool, now: Date) {
         self.tool = tool
-        length = lengths.length(for: tool)
-        stage = tool.pacing == .stepped ? .choosing : .running
-        player = nil
+        length = tool.length
+        stage = tool.pacing == .guided ? .choosing : .running
+        guided = nil
+        silentChoice = choices.silent(for: tool)
         elapsed = .zero
         elapsedBefore = .zero
-        motionBefore = .zero
         outcome = nil
         hasStarted = false
         finishedOnTime = false
@@ -288,17 +249,13 @@ final class ToolRunViewModel {
         session = nil
         saveFailure = nil
         runningSince = nil
-        motionSince = nil
         startIfPaged(now: now)
     }
 
-    /// Brings `elapsed` up to `now` while the timer runs, stopping a timed tool's at its length.
+    /// Brings `elapsed` up to `now` while the timer runs.
     private func advance(to now: Date) {
         guard runningSince != nil else { return }
         elapsed = Self.time(before: elapsedBefore, since: runningSince, until: now)
-        if tool.pacing == .timed, let length {
-            elapsed = min(elapsed, length)
-        }
     }
 
     private func run(from now: Date) {
@@ -308,7 +265,6 @@ final class ToolRunViewModel {
         }
         hasStarted = true
         runningSince = now
-        motionSince = now
     }
 
     private func startIfPaged(now: Date) {
@@ -317,15 +273,14 @@ final class ToolRunViewModel {
         }
     }
 
-    /// Once only: finishing again would read back the answer just saved as an earlier one. A Get curious session that
-    /// ends early stops its voice.
+    /// Once only: finishing again would read back the answer just saved as an earlier one. A guided session that ends
+    /// early stops its voice.
     private func finish(now: Date) {
         guard stage != .finished else { return }
-        player?.stop(now: now)
+        guided?.stop(now: now)
         readEarlierOutcomes()
         record(now: now)
         runningSince = nil
-        motionSince = nil
         stage = .finished
     }
 
@@ -352,11 +307,9 @@ final class ToolRunViewModel {
             session = try sessions.record(
                 tool,
                 startedAt: startedAt,
-                duration: player?.elapsed(at: now) ?? motionTime(at: now),
+                duration: guided?.elapsed(at: now) ?? elapsed,
                 loop: sittingLoop,
-                curious: player.map {
-                    CuriousRun(length: $0.length, silent: $0.isSilent, stepsCompleted: $0.stepsCompleted)
-                },
+                guided: guided?.run,
             )
             if meetingTrigger != nil {
                 meetingLoop = sittingLoop
@@ -385,19 +338,36 @@ final class ToolRunViewModel {
     }
 }
 
-// MARK: - Get curious
+// MARK: - Guided sessions
 
 extension ToolRunViewModel {
-    /// Get curious's Begin: the session plays from its first step, at the length and in the mode chosen. Its time
-    /// is the player's from here on.
+    /// Get curious's session, from Begin until the run closes.
+    var player: CuriousPlayer? {
+        guided as? CuriousPlayer
+    }
+
+    /// Breathe's session, from Begin until the run closes.
+    var breather: BreathePlayer? {
+        guided as? BreathePlayer
+    }
+
+    /// Begin: the guided session plays from its start, as chosen on the start screen. Its time is the player's from
+    /// here on.
     func begin(now: Date) {
+        begin(now: now, breatheMinutes: breatheMinutes)
+    }
+
+    /// Begin, with Breathe's length given, as Another minute chooses its own.
+    private func begin(now: Date, breatheMinutes minutes: Int) {
         guard stage == .choosing else { return }
-        let player = CuriousPlayer(length: curiousLength, silent: silentChoice, voice: voice)
-        self.player = player
         stage = .running
         startedAt = now
         hasStarted = true
-        player.begin(now: now)
+        let guided: any GuidedPlayer = tool == .breathe
+            ? BreathePlayer(minutes: minutes, pace: breathePace, silent: silentChoice, sound: sound)
+            : CuriousPlayer(length: curiousLength, silent: silentChoice, voice: sound)
+        self.guided = guided
+        guided.begin(now: now)
     }
 
     /// Get curious's next step, which on the last step opens the finish screen.
@@ -415,19 +385,43 @@ extension ToolRunViewModel {
     func chooseCuriousLength(_ length: SessionLength) {
         guard stage == .choosing else { return }
         curiousLength = length
-        curious.length = length
+        choices.curiousLength = length
     }
 
-    /// Voice or silent, on the start screen or at any time in the session; kept for next time.
+    /// Voice or silent, on the start screen or at any time in the session; kept for next time, apart for each tool.
     func chooseSilent(_ silent: Bool) {
         silentChoice = silent
-        curious.silent = silent
-        player?.setSilent(silent)
+        choices.setSilent(silent, for: tool)
+        guided?.setSilent(silent)
     }
 
     /// Do it again: Get curious straight back into a session, with the same length and mode.
     func again(now: Date) {
         open(.curious, now: now)
         begin(now: now)
+    }
+}
+
+// MARK: - Breathe
+
+extension ToolRunViewModel {
+    /// Breathe's length, from the ones offered, before Begin; kept for next time.
+    func chooseBreatheMinutes(_ minutes: Int) {
+        guard stage == .choosing, BreathePlan.minuteOptions.contains(minutes) else { return }
+        breatheMinutes = minutes
+        choices.breatheMinutes = minutes
+    }
+
+    func chooseBreathePace(_ pace: BreathPace) {
+        guard stage == .choosing else { return }
+        breathePace = pace
+        choices.breathePace = pace
+    }
+
+    /// Another minute: Breathe straight back into a 1 minute session, at the same pace and with the same sound. The
+    /// length the person chose stays for next time.
+    func anotherMinute(now: Date) {
+        open(.breathe, now: now)
+        begin(now: now, breatheMinutes: BreathePlan.minuteOptions[0])
     }
 }

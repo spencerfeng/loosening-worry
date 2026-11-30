@@ -18,6 +18,21 @@ struct CuriousRun: Equatable {
     let stepsCompleted: Int
 }
 
+/// What a Breathe run saves beyond the other tools: its length and pace, voice or silent, and how far it got.
+struct BreatheRun: Equatable {
+    let minutes: Int
+    let pace: BreathPace
+    let silent: Bool
+    let breathsPlanned: Int
+    let breathsCompleted: Int
+}
+
+/// What a guided run saves beyond the other tools.
+enum GuidedRun: Equatable {
+    case curious(CuriousRun)
+    case breathe(BreatheRun)
+}
+
 /// One run of a tool, with the answer from the finish screen.
 @Model
 final class ToolSession {
@@ -34,10 +49,18 @@ final class ToolSession {
     var loop: Loop?
     /// Get curious's length, by `SessionLength` id; `nil` for the other tools. Kept as text like `toolID`.
     var lengthID: String?
-    /// Whether a Get curious run ended in silent mode, showing its lines with a vibration rather than speaking them.
+    /// Whether a Get curious or Breathe run ended in silent mode, with a vibration rather than the voice.
     var silent: Bool = false
     /// How many of Get curious's steps the run reached, to see whether people end early.
     var stepsCompleted: Int = 0
+    /// Breathe's pace, by `BreathPace` id; `nil` for the other tools. Kept as text like `toolID`.
+    var paceID: String?
+    /// Breathe's length in minutes: 1, 3, 5 or 10.
+    var minutes: Int = 1
+    /// How many breaths Breathe's length holds at its pace.
+    var breathsPlanned: Int = 0
+    /// How many of them were breathed, to see whether people end early.
+    var breathsCompleted: Int = 0
 
     init(tool: QuickTool) {
         toolID = tool.rawValue
@@ -61,16 +84,37 @@ final class ToolSession {
         set { lengthID = newValue?.rawValue }
     }
 
+    /// Breathe's pace, or `nil` for another tool or a pace this version doesn't know.
+    var pace: BreathPace? {
+        get { paceID.flatMap(BreathPace.init(rawValue:)) }
+        set { paceID = newValue?.rawValue }
+    }
+
     /// A run of `tool` that started at `startedAt` and ran for `duration`, to the nearest second.
-    convenience init(tool: QuickTool, startedAt: Date, duration: Duration, loop: Loop?, curious: CuriousRun? = nil) {
+    convenience init(
+        tool: QuickTool,
+        startedAt: Date,
+        duration: Duration,
+        loop: Loop?,
+        guided: GuidedRun? = nil,
+    ) {
         self.init(tool: tool)
         self.startedAt = startedAt
         durationSeconds = Int((duration / .seconds(1)).rounded())
         self.loop = loop
-        if let curious {
+        switch guided {
+        case let .curious(curious):
             length = curious.length
             silent = curious.silent
             stepsCompleted = curious.stepsCompleted
+        case let .breathe(breathe):
+            minutes = breathe.minutes
+            pace = breathe.pace
+            silent = breathe.silent
+            breathsPlanned = breathe.breathsPlanned
+            breathsCompleted = breathe.breathsCompleted
+        case nil:
+            break
         }
     }
 }

@@ -10,7 +10,7 @@ protocol SessionRecording {
         startedAt: Date,
         duration: Duration,
         loop: Loop?,
-        curious: CuriousRun?,
+        guided: GuidedRun?,
     ) throws -> ToolSession
     func setOutcome(_ outcome: ToolOutcome, on session: ToolSession) throws
     /// The answer to "How do you feel now?" after each run of `tool`; `nil` for a run left unanswered.
@@ -33,10 +33,16 @@ struct SessionStore: SessionRecording {
         startedAt: Date,
         duration: Duration,
         loop: Loop?,
-        curious: CuriousRun?,
+        guided: GuidedRun?,
     ) throws -> ToolSession {
         let isNewLoop = loop.map { $0.modelContext == nil } ?? false
-        let session = ToolSession(tool: tool, startedAt: startedAt, duration: duration, loop: loop, curious: curious)
+        let session = ToolSession(
+            tool: tool,
+            startedAt: startedAt,
+            duration: duration,
+            loop: loop,
+            guided: guided,
+        )
         context.insert(session)
         do {
             try context.save()

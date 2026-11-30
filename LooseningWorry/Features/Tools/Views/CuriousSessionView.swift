@@ -24,16 +24,7 @@ struct CuriousSessionView: View {
                 }
             }
             // Keeps the session moving while it plays, with the screen locked too.
-            .task(id: model.isPaused) {
-                while !model.isPaused, model.stage == .running {
-                    model.tick(now: .now)
-                    do {
-                        try await Task.sleep(for: .milliseconds(200))
-                    } catch {
-                        return
-                    }
-                }
-            }
+            .ticking(model, every: .milliseconds(200))
             // A new line is read out by VoiceOver, since it changes without the person doing anything.
             .onChange(of: player.index) {
                 AccessibilityNotification.Announcement(String(localized: player.step.caption)).post()
@@ -54,7 +45,7 @@ struct CuriousSessionView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 Spacer()
-                CuriousRoundButton(
+                StageRoundButton(
                     systemImage: model.isSilent ? "speaker.slash" : "speaker.wave.2",
                     label: model.isSilent
                         ? LocalizedStringResource("tool.curious.voiceOn", defaultValue: "Silent mode on. Turn voice on")
@@ -62,9 +53,9 @@ struct CuriousSessionView: View {
                 ) {
                     model.chooseSilent(!model.isSilent)
                 }
-                CuriousRoundButton(
+                StageRoundButton(
                     systemImage: "xmark",
-                    label: LocalizedStringResource("tool.curious.end", defaultValue: "End session"),
+                    label: LocalizedStringResource("tool.guided.end", defaultValue: "End session"),
                 ) {
                     model.end(now: .now)
                 }
@@ -125,7 +116,7 @@ struct CuriousSessionView: View {
 
     private func controls(player: CuriousPlayer, now: Date) -> some View {
         HStack(spacing: 28) {
-            CuriousRoundButton(
+            StageRoundButton(
                 systemImage: "backward.end.fill",
                 label: LocalizedStringResource("tool.curious.previous", defaultValue: "Previous step"),
                 size: 52,
@@ -161,7 +152,7 @@ struct CuriousSessionView: View {
                     ? LocalizedStringResource("tool.resume", defaultValue: "Resume")
                     : LocalizedStringResource("tool.pause", defaultValue: "Pause")))
             if player.isLastStep {
-                CuriousRoundButton(
+                StageRoundButton(
                     systemImage: "checkmark",
                     label: LocalizedStringResource("tool.curious.finish", defaultValue: "Finish"),
                     size: 52,
@@ -169,7 +160,7 @@ struct CuriousSessionView: View {
                     model.next(now: .now)
                 }
             } else {
-                CuriousRoundButton(
+                StageRoundButton(
                     systemImage: "forward.end.fill",
                     label: LocalizedStringResource("tool.curious.next", defaultValue: "Next step"),
                     size: 52,

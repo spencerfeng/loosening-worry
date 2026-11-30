@@ -1,14 +1,17 @@
 import Foundation
 @testable import LooseningWorry
 
-/// Stands in for the voice and the vibration: every clip lasts `clipLength`, and what was asked for is kept in order.
+/// Stands in for the voice, the ocean and the vibration: every clip lasts `clipLength` unless `clipLengths` says
+/// otherwise, and what was asked for is kept in order.
 @MainActor
-final class FakeCuriousVoice: CuriousVoice {
+final class FakeGuidedSound: GuidedSound {
     enum Call: Equatable {
-        case play(String), pause, resume, stop, vibrate
+        case play(String), pause, resume, stop, vibrate, doubleTap, queue(String), queueFrom(String, Duration)
+        case clearTones
     }
 
     var clipLength = Duration.seconds(4)
+    var clipLengths: [String: Duration] = [:]
     private(set) var calls: [Call] = []
 
     /// Just the clips played, in order.
@@ -22,8 +25,19 @@ final class FakeCuriousVoice: CuriousVoice {
         }
     }
 
-    func length(of _: String) -> Duration {
-        clipLength
+    func length(of clip: String) -> Duration {
+        clipLengths[clip] ?? clipLength
+    }
+
+    /// Just the ocean and chime files queued, in order.
+    var queued: [String] {
+        calls.compactMap {
+            if case let .queue(file) = $0 {
+                file
+            } else {
+                nil
+            }
+        }
     }
 
     /// Whether the audio can start; `false` as if the system refused it.
@@ -55,6 +69,28 @@ final class FakeCuriousVoice: CuriousVoice {
 
     func vibrate() {
         calls.append(.vibrate)
+    }
+
+    func doubleTap() {
+        calls.append(.doubleTap)
+    }
+
+    func queue(_ file: String) {
+        calls.append(.queue(file))
+        isActive = canStart
+    }
+
+    func queue(_ file: String, from offset: Duration) {
+        calls.append(.queueFrom(file, offset))
+        isActive = canStart
+    }
+
+    func clearTones() {
+        calls.append(.clearTones)
+    }
+
+    func forgetCalls() {
+        calls = []
     }
 
     func release() {
