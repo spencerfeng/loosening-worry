@@ -23,7 +23,7 @@ extension ToolRunViewModelTests {
         #expect(model.breatheMinutes == 1)
         #expect(model.breathePace == .steady46)
         #expect(!model.isSilent)
-        #expect(model.breathCount == 6)
+        #expect(model.breathCount == 5)
         #expect(voice.calls.isEmpty)
     }
 
@@ -32,9 +32,9 @@ extension ToolRunViewModelTests {
         let model = model(.breathe)
 
         model.chooseBreatheMinutes(3)
-        #expect(model.breathCount == 18)
+        #expect(model.breathCount == 15)
         model.chooseBreathePace(.gentle35)
-        #expect(model.breathCount == 22)
+        #expect(model.breathCount == 18)
     }
 
     @Test
@@ -128,8 +128,8 @@ extension ToolRunViewModelTests {
         #expect(session.minutes == 1)
         #expect(session.pace == .steady46)
         #expect(!session.silent)
-        #expect(session.breathsPlanned == 6)
-        #expect(session.breathsCompleted == 6)
+        #expect(session.breathsPlanned == 5)
+        #expect(session.breathsCompleted == 5)
     }
 
     @Test

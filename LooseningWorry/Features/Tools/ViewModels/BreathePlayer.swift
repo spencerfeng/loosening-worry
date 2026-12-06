@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// A Breathe session as it plays, on its own clock: the plan's cues as their moments come, the ocean and chime kept
-/// one phase ahead so it never breaks, and the closing line after the last out-breath. Voice or silent can change at
+/// one phase ahead so it never breaks, and the closing line after the last breath's rest. Voice or silent can change at
 /// any time, and takes effect from the next cue.
 @Observable @MainActor
 final class BreathePlayer {
@@ -159,11 +159,12 @@ final class BreathePlayer {
         return speaking.clip.caption
     }
 
-    /// The breaths whose out-breath has ended, saved to see whether people end early.
+    /// The breaths whose out-breath has ended, saved to see whether people end early. The rest after it isn't
+    /// breathing, so ending in the last rest has still breathed every breath.
     var breathsCompleted: Int {
         let breathing = ranBefore - plan.breathingStart
         guard breathing > .zero else { return 0 }
-        return min(Int(breathing / plan.pace.cycle), plan.breathCount)
+        return min(Int((breathing + BreathPace.rest) / plan.pace.cycle), plan.breathCount)
     }
 
     private func play(_ cue: BreatheCue, at time: Duration) {
@@ -189,14 +190,18 @@ final class BreathePlayer {
         }
     }
 
-    /// Keeps the ocean and chime one phase ahead of the turn just reached, starting it if it isn't playing.
+    /// Keeps the ocean and chime one phase ahead of the turn just reached, starting it if it isn't playing. Each
+    /// phase's file is followed by its rest.
     private func queueTones(from turn: Int) {
         let first = tonesThrough.map { $0 + 1 } ?? turn
         let turns = plan.breathCount * 2
         // Already queued past it, as when the ocean restarted on resuming before this turn was ticked.
         guard first <= turn + 1 else { return }
         for index in first ... turn + 1 where index < turns {
-            sound.queue(plan.pace.sound(for: phase(of: index)))
+            if let file = plan.pace.sound(for: phase(of: index)) {
+                sound.queue(file)
+            }
+            sound.queueRest(BreathPace.rest)
             tonesThrough = index
         }
     }
@@ -206,8 +211,16 @@ final class BreathePlayer {
     private func restartTones(at time: Duration) {
         guard time >= plan.breathingStart, time < plan.breathingEnd else { return }
         let turn = turnIndex(at: time)
+        let into = time - turnStart(turn)
+        let length = plan.pace.length(of: phase(of: turn))
         sound.clearTones()
-        sound.queue(plan.pace.sound(for: phase(of: turn)), from: time - turnStart(turn))
+        if into < length, let file = plan.pace.sound(for: phase(of: turn)) {
+            sound.queue(file, from: into)
+            sound.queueRest(BreathPace.rest)
+        } else {
+            // In the rest after it: just what's left of the quiet.
+            sound.queueRest(BreathPace.rest - (into - length))
+        }
         tonesThrough = turn
         queueTones(from: turn)
     }
@@ -216,15 +229,17 @@ final class BreathePlayer {
         turn.isMultiple(of: 2) ? .inhale : .exhale
     }
 
-    /// When turn `turn` of the breathing comes, counted from Begin.
+    /// When turn `turn` of the breathing comes, counted from Begin: each breath's in-breath, then its out-breath
+    /// after the rest.
     private func turnStart(_ turn: Int) -> Duration {
-        plan.breathingStart + plan.pace.cycle * (turn / 2) + (turn.isMultiple(of: 2) ? .zero : plan.pace.inhale)
+        plan.breathingStart + plan.pace.cycle * (turn / 2) + (turn.isMultiple(of: 2) ? .zero : plan.pace.exhaleStart)
     }
 
+    /// The turn that `time` falls in, counting the rest after a turn as part of it.
     private func turnIndex(at time: Duration) -> Int {
         let into = time - plan.breathingStart
         let breath = Int(into / plan.pace.cycle)
-        let isExhale = into - plan.pace.cycle * breath >= plan.pace.inhale
+        let isExhale = into - plan.pace.cycle * breath >= plan.pace.exhaleStart
         return breath * 2 + (isExhale ? 1 : 0)
     }
 

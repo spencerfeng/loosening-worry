@@ -6225,18 +6225,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "In for 3, out for 5. Easier if 4·6 feels long"
+            "value" : "In for 3, pause, out for 5, pause. Easier if 4·6 feels long"
           }
         }
       }
     },
-    "tool.breathe.pace.line" : {
+    "tool.breathe.pace.lineWithRests" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "In for %1$lld · out for %2$lld"
+            "value" : "In %1$lld · pause · out %2$lld · pause"
           }
         }
       }
@@ -6258,7 +6258,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "In for 4, out for 6"
+            "value" : "In for 4, pause, out for 6, pause"
           }
         }
       }
@@ -6270,6 +6270,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Pace"
+          }
+        }
+      }
+    },
+    "tool.breathe.pause" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pause"
           }
         }
       }

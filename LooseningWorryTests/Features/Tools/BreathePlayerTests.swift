@@ -35,12 +35,15 @@ struct BreathePlayerTests {
     }
 
     @Test
-    func `breath 1 starts the ocean and chime, one phase ahead, and is cued just after the turn`() {
+    func `breath 1 starts the ocean and chime, each phase with its rest, one phase ahead, cued just after the turn`() {
         let player = begun()
         player.tick(now: at(7.7))
         player.tick(now: at(7.8))
 
-        #expect(sound.calls.dropFirst() == [.queue("breathe_in_4"), .queue("breathe_out_6"), .play("breathe_in")])
+        #expect(sound.calls.dropFirst() == [
+            .queue("breathe_in_4"), .rest(.seconds(1)), .queue("breathe_out_6"), .rest(.seconds(1)),
+            .play("breathe_in"),
+        ])
         #expect(player.breath(at: at(7.8))?.number == 1)
         #expect(player.caption(at: at(8)) == BreatheClip.breatheIn.caption)
         #expect(player.caption(at: at(9)) == nil)
@@ -53,7 +56,7 @@ struct BreathePlayerTests {
             player.tick(now: at(Double(tenth) / 10))
         }
 
-        #expect(sound.queued == Array(repeating: ["breathe_in_4", "breathe_out_6"], count: 6).flatMap(\.self))
+        #expect(sound.queued == Array(repeating: ["breathe_in_4", "breathe_out_6"], count: 5).flatMap(\.self))
         #expect(sound.played == [
             "breathe_intro",
             "breathe_in",
@@ -63,7 +66,7 @@ struct BreathePlayerTests {
             "breathe_end",
         ])
         #expect(player.isFinished)
-        #expect(player.breathsCompleted == 6)
+        #expect(player.breathsCompleted == 5)
         #expect(player.elapsed(at: at(80)) == .milliseconds(71600))
     }
 
@@ -74,7 +77,8 @@ struct BreathePlayerTests {
             player.tick(now: at(Double(second)))
         }
 
-        #expect(sound.calls == Array(repeating: [.vibrate, .doubleTap], count: 6).flatMap(\.self))
+        // Five breaths, and nothing in the rests.
+        #expect(sound.calls == Array(repeating: [.vibrate, .doubleTap], count: 5).flatMap(\.self))
         #expect(player.caption(at: at(30)) == nil)
         #expect(player.isFinished)
         #expect(player.elapsed(at: at(70)) == .seconds(60))
@@ -91,11 +95,11 @@ struct BreathePlayerTests {
         #expect(sound.calls.isEmpty)
         #expect(player.breath(at: at(40)) == player.breath(at: at(2)))
         player.resume(now: at(40))
-        player.tick(now: at(42))
+        player.tick(now: at(43))
 
         #expect(sound.calls == [.doubleTap])
         #expect(!sound.isActive)
-        #expect(player.elapsed(at: at(42)) == .seconds(4))
+        #expect(player.elapsed(at: at(43)) == .seconds(5))
     }
 
     /// The queue may be gone after a pause, as when a call stops the audio, so the ocean and chime start again from
@@ -109,11 +113,31 @@ struct BreathePlayerTests {
 
         player.resume(now: at(30))
         #expect(sound.calls == [
-            .resume, .clearTones, .queueFrom("breathe_in_4", .milliseconds(1400)), .queue("breathe_out_6"),
+            .resume, .clearTones, .queueFrom("breathe_in_4", .milliseconds(1400)), .rest(.seconds(1)),
+            .queue("breathe_out_6"), .rest(.seconds(1)),
         ])
-        player.tick(now: at(32.7))
+        player.tick(now: at(33.7))
 
         #expect(sound.queued.suffix(2) == ["breathe_out_6", "breathe_in_4"])
+    }
+
+    /// Paused in the quiet after an in-breath: only what's left of the quiet, then the out-breath on time.
+    @Test
+    func `coming back during a rest, what's left of it comes first, then the next phase`() {
+        let player = begun()
+        player.tick(now: at(11.75))
+        player.pause(now: at(11.75))
+        sound.forgetCalls()
+
+        player.resume(now: at(30))
+
+        #expect(sound.calls == [
+            .resume,
+            .clearTones,
+            .rest(.milliseconds(850)),
+            .queue("breathe_out_6"),
+            .rest(.seconds(1)),
+        ])
     }
 
     @Test
@@ -135,7 +159,7 @@ struct BreathePlayerTests {
         player.setSilent(true)
         #expect(sound.calls.suffix(2) == [.stop, .clearTones])
         #expect(!sound.isActive)
-        player.tick(now: at(11.7))
+        player.tick(now: at(12.7))
 
         #expect(sound.calls.last == .doubleTap)
     }
@@ -148,18 +172,24 @@ struct BreathePlayerTests {
         player.setSilent(false)
         #expect(sound.isActive)
         sound.forgetCalls()
-        player.tick(now: at(4.1))
+        player.tick(now: at(5.1))
 
-        #expect(sound.calls == [.queue("breathe_out_6"), .queue("breathe_in_4")])
+        #expect(sound.calls == [
+            .queue("breathe_out_6"),
+            .rest(.seconds(1)),
+            .queue("breathe_in_4"),
+            .rest(.seconds(1)),
+        ])
     }
 
     @Test
-    func `the time left counts the breathing only`() {
+    func `the time left counts the breathing only, rests included`() {
         let player = begun()
 
         #expect(player.timeLeft(at: at(3)) == .seconds(60))
-        player.tick(now: at(21.6))
-        #expect(abs(player.timeLeft(at: at(21.6)) / .seconds(1) - 46) < 0.001)
+        // As breath 2's in-breath ends: "Breath 2 of 5 · 0:44 left".
+        player.tick(now: at(23.6))
+        #expect(abs(player.timeLeft(at: at(23.6)) / .seconds(1) - 44) < 0.001)
         #expect(player.timeLeft(at: at(70)) == .zero)
     }
 
@@ -185,12 +215,23 @@ struct BreathePlayerTests {
         #expect(sound.calls.last == .stop)
     }
 
+    /// The rest after an out-breath isn't more breathing, so ending in the last one has still breathed every breath.
+    @Test
+    func `a breath counts once its out-breath ends, the last one included`() {
+        let player = begun(silent: true)
+        player.tick(now: at(59.5))
+
+        player.stop(now: at(59.5))
+
+        #expect(player.breathsCompleted == 5)
+    }
+
     /// A line whose moment went by unheard, while the app was held up, isn't said late over the breathing.
     @Test
     func `a voice line that would already be over isn't said`() {
         let player = begun()
 
-        player.tick(now: at(12))
+        player.tick(now: at(13))
 
         #expect(sound.played == ["breathe_intro", "breathe_out"])
     }
@@ -199,8 +240,8 @@ struct BreathePlayerTests {
     @Test
     func `a turn ticked after the ocean restarted isn't queued again`() {
         let player = begun()
-        player.tick(now: at(11.5))
-        player.pause(now: at(11.65))
+        player.tick(now: at(12.5))
+        player.pause(now: at(12.65))
         player.resume(now: at(20))
         sound.forgetCalls()
 
@@ -219,7 +260,8 @@ struct BreathePlayerTests {
         player.tick(now: at(22))
 
         #expect(sound.calls.filter { $0 != .play("breathe_in") && $0 != .play("breathe_out") } == [
-            .clearTones, .queueFrom("breathe_out_6", .milliseconds(400)), .queue("breathe_in_4"),
+            .clearTones, .queueFrom("breathe_in_4", .milliseconds(2400)), .rest(.seconds(1)), .queue("breathe_out_6"),
+            .rest(.seconds(1)),
         ])
     }
 

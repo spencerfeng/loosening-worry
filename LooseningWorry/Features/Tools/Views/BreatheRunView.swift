@@ -85,20 +85,23 @@ extension BreathPace {
     var note: LocalizedStringResource {
         switch self {
         case .steady46:
-            LocalizedStringResource("tool.breathe.pace.steady.note", defaultValue: "In for 4, out for 6")
+            LocalizedStringResource("tool.breathe.pace.steady.note", defaultValue: "In for 4, pause, out for 6, pause")
         case .gentle35:
             LocalizedStringResource(
                 "tool.breathe.pace.gentle.note",
-                defaultValue: "In for 3, out for 5. Easier if 4·6 feels long",
+                defaultValue: "In for 3, pause, out for 5, pause. Easier if 4·6 feels long",
             )
         }
     }
 
-    /// "In for 4 · out for 6", under the circle.
+    /// "In 4 · pause · out 6 · pause", under the circle.
     var line: LocalizedStringResource {
         let inhale = Int(inhale / .seconds(1))
         let exhale = Int(exhale / .seconds(1))
-        return LocalizedStringResource("tool.breathe.pace.line", defaultValue: "In for \(inhale) · out for \(exhale)")
+        return LocalizedStringResource(
+            "tool.breathe.pace.lineWithRests",
+            defaultValue: "In \(inhale) · pause · out \(exhale) · pause",
+        )
     }
 }
 
@@ -142,9 +145,10 @@ struct BreatheArt: View {
         .accessibilityHidden(true)
     }
 
-    /// A slow 10 second breath, for the start screen.
+    /// One slow Steady breath, its rests included, for the start screen.
     private static func idle(at date: Date) -> Double {
-        let time = Duration.seconds(date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10))
+        let cycle = BreathPace.steady46.cycle / .seconds(1)
+        let time = Duration.seconds(date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle))
         return BreathPattern.size(of: BreathPattern.breath(at: time, pace: .steady46, of: 1))
     }
 }

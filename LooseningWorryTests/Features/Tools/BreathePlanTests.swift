@@ -4,10 +4,10 @@ import Testing
 /// Breathe v2's timeline, worked out before it plays: the breaths, the voice, the sound and the taps.
 struct BreathePlanTests {
     @Test(arguments: [
-        (BreathPace.steady46, [6, 18, 30, 60]),
-        (.gentle35, [7, 22, 37, 75]),
+        (BreathPace.steady46, [5, 15, 25, 50]),
+        (.gentle35, [6, 18, 30, 60]),
     ])
-    func `a length holds as many whole breaths as fit at the pace`(pace: BreathPace, counts: [Int]) {
+    func `a length holds as many whole breaths as fit at the pace, rests included`(pace: BreathPace, counts: [Int]) {
         let plans = BreathePlan.minuteOptions.map { plan(minutes: $0, pace: pace) }
 
         #expect(BreathePlan.minuteOptions == [1, 3, 5, 10])
@@ -28,7 +28,7 @@ struct BreathePlanTests {
     }
 
     @Test
-    func `with voice, the intro comes first, and breath 1 starts 0.6 seconds after it, cued just after the turn`() {
+    func `with voice, the intro comes first, breath 1 starts 0.6 seconds after it, and the out-breath after a rest`() {
         let plan = plan()
 
         #expect(plan.breathingStart == .milliseconds(7600))
@@ -36,8 +36,8 @@ struct BreathePlanTests {
             BreatheCue(at: .zero, action: .voice(.intro)),
             BreatheCue(at: .milliseconds(7600), action: .turn(.inhale)),
             BreatheCue(at: .milliseconds(7750), action: .voice(.breatheIn)),
-            BreatheCue(at: .milliseconds(11600), action: .turn(.exhale)),
-            BreatheCue(at: .milliseconds(11750), action: .voice(.breatheOut)),
+            BreatheCue(at: .milliseconds(12600), action: .turn(.exhale)),
+            BreatheCue(at: .milliseconds(12750), action: .voice(.breatheOut)),
         ])
     }
 
@@ -60,13 +60,28 @@ struct BreathePlanTests {
         }
 
         #expect(voice == [.intro, .breatheIn, .breatheOut, .breatheIn, .breatheOut])
-        #expect(turns.count == 12)
-        #expect(turns.last == BreatheCue(at: .milliseconds(61600), action: .turn(.exhale)))
+        #expect(turns.count == 10)
+        #expect(turns.last == BreatheCue(at: .milliseconds(60600), action: .turn(.exhale)))
+        // The last breath's rest included: 5 breaths of 12 seconds.
         #expect(plan.breathingEnd == .milliseconds(67600))
     }
 
+    /// The rests are quiet: the chime and the taps mark the start of each in- and out-breath, and nothing else falls
+    /// in between.
+    @Test(arguments: [1, 3, 10])
+    func `nothing is cued during a rest`(minutes: Int) {
+        let plan = plan(minutes: minutes)
+
+        let inPause = plan.cues.filter { cue in
+            guard cue.at >= plan.breathingStart else { return false }
+            let breath = BreathPattern.breath(at: cue.at - plan.breathingStart, pace: plan.pace, of: plan.breathCount)
+            return breath.phase.isRest
+        }
+        #expect(inPause.isEmpty)
+    }
+
     @Test
-    func `at the gentle pace, the turns come 3 seconds in and 5 out`() {
+    func `at the gentle pace, the turns come 3 seconds in and 5 out, each with a rest after`() {
         let turns = plan(pace: .gentle35).cues.filter {
             if case .turn = $0.action {
                 true
@@ -75,8 +90,8 @@ struct BreathePlanTests {
             }
         }
 
-        #expect(turns.prefix(3).map(\.at) == [.milliseconds(7600), .milliseconds(10600), .milliseconds(15600)])
-        #expect(turns.count == 14)
+        #expect(turns.prefix(3).map(\.at) == [.milliseconds(7600), .milliseconds(11600), .milliseconds(17600)])
+        #expect(turns.count == 12)
     }
 
     /// Silent has no intro to wait for, so the breathing starts at once.
@@ -109,7 +124,7 @@ struct BreathePlanTests {
     }
 
     /// Counted from breath 1, on the first out-breath from then, just after its chime.
-    @Test(arguments: [(BreathPace.steady46, 94300), (.gentle35, 91300)])
+    @Test(arguments: [(BreathPace.steady46, 101_300), (.gentle35, 94300)])
     func `a 3 minute session has one, on the out-breath after a minute and a half of breathing`(
         pace: BreathPace,
         ms: Int,
@@ -126,7 +141,7 @@ struct BreathePlanTests {
         let five = plan(minutes: 5)
         let ten = plan(minutes: 10)
 
-        #expect(reminders(five).map(\.at) == [124_300, 244_300].map { five.breathingStart + .milliseconds($0) })
+        #expect(reminders(five).map(\.at) == [125_300, 245_300].map { five.breathingStart + .milliseconds($0) })
         #expect(reminders(ten).map(\.action) == [
             .voice(.wander), .voice(.notice), .voice(.wander), .voice(.notice),
         ])
@@ -136,6 +151,6 @@ struct BreathePlanTests {
     /// So they fall at the same point in the breathing, whichever way the session began.
     @Test
     func `begun silent, the reminders are planned at the same point in the breathing`() {
-        #expect(reminders(plan(minutes: 3, silent: true)).map(\.at) == [.milliseconds(94300)])
+        #expect(reminders(plan(minutes: 3, silent: true)).map(\.at) == [.milliseconds(101_300)])
     }
 }

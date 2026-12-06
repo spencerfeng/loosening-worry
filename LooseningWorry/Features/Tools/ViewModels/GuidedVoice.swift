@@ -29,6 +29,8 @@ protocol GuidedSound: GuidedVoice {
     func queue(_ file: String)
     /// Plays `file` from `offset` into it, straight after the ones queued before it.
     func queue(_ file: String, from offset: Duration)
+    /// Queues `duration` of quiet after what's queued, as exact as the sound around it: the pause between phases.
+    func queueRest(_ duration: Duration)
     /// Stops the ocean and chime, and drops what's queued.
     func clearTones()
     /// Two light taps, for an out-breath; `vibrate()` is the in-breath's one.

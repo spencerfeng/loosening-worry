@@ -1,6 +1,7 @@
 import Foundation
 
-/// Breathe's pace: Steady, in for 4 and out for 6, or Gentle, in for 3 and out for 5, for anyone 4·6 feels long to.
+/// Breathe's pace: Steady, in for 4 and out for 6, or Gentle, in for 3 and out for 5, for anyone 4·6 feels long to. A
+/// second's rest follows each in-breath and each out-breath, so the turns don't feel abrupt; on screen it's "Pause".
 enum BreathPace: String, Codable, CaseIterable {
     case steady46, gentle35
 
@@ -12,14 +13,36 @@ enum BreathPace: String, Codable, CaseIterable {
         self == .steady46 ? .seconds(6) : .seconds(5)
     }
 
+    /// The quiet after each in-breath and each out-breath; fixed, not a setting.
+    static let rest = Duration.seconds(1)
+
+    /// One breath: in, rest, out, rest.
     var cycle: Duration {
-        inhale + exhale
+        inhale + exhale + Self.rest * 2
     }
 
-    /// The ocean and the chime for one phase, a file exactly as long as it.
-    func sound(for phase: Breath.Phase) -> String {
-        let seconds = Int((phase == .inhale ? inhale : exhale) / .seconds(1))
-        return phase == .inhale ? "breathe_in_\(seconds)" : "breathe_out_\(seconds)"
+    /// How far into a breath its out-breath starts.
+    var exhaleStart: Duration {
+        inhale + Self.rest
+    }
+
+    /// How long `phase` lasts.
+    func length(of phase: Breath.Phase) -> Duration {
+        switch phase {
+        case .inhale: inhale
+        case .exhale: exhale
+        case .restAfterIn, .restAfterOut: Self.rest
+        }
+    }
+
+    /// The ocean and the chime for an in- or out-breath, a file exactly as long as it. A rest has none: it's queued
+    /// silence.
+    func sound(for phase: Breath.Phase) -> String? {
+        switch phase {
+        case .inhale: "breathe_in_\(Int(inhale / .seconds(1)))"
+        case .exhale: "breathe_out_\(Int(exhale / .seconds(1)))"
+        case .restAfterIn, .restAfterOut: nil
+        }
     }
 }
 
@@ -27,7 +50,8 @@ enum BreathPace: String, Codable, CaseIterable {
 struct BreatheCue: Equatable {
     enum Action: Equatable {
         case voice(BreatheClip)
-        /// The breath turns: the ocean and the chime with voice, a tap or two in silent.
+        /// An in- or out-breath starts: the ocean and the chime with voice, a tap or two in silent. The rests after
+        /// them have no turn of their own.
         case turn(Breath.Phase)
     }
 
@@ -67,7 +91,7 @@ struct BreathePlan {
         var cues = silent ? [] : [BreatheCue(at: .zero, action: .voice(.intro))]
         for breath in 0 ..< breathCount {
             let inhale = breathingStart + pace.cycle * breath
-            let exhale = inhale + pace.inhale
+            let exhale = inhale + pace.exhaleStart
             cues.append(BreatheCue(at: inhale, action: .turn(.inhale)))
             if breath < Self.voicedBreaths {
                 cues.append(BreatheCue(at: inhale + Self.cueDelay, action: .voice(.breatheIn)))
@@ -79,7 +103,7 @@ struct BreathePlan {
         }
         let reminders = Self.reminderTimes(minutes: minutes).map { time in
             // The first out-breath from `time`.
-            pace.cycle * Int(((time - pace.inhale) / pace.cycle).rounded(.up)) + pace.inhale
+            pace.cycle * Int(((time - pace.exhaleStart) / pace.cycle).rounded(.up)) + pace.exhaleStart
         }
         .filter { $0 < pace.cycle * breathCount - Self.quietEnd }
         .enumerated()
@@ -107,7 +131,7 @@ struct BreathePlan {
         Int(Duration.seconds(minutes * 60) / pace.cycle)
     }
 
-    /// When the last out-breath ends.
+    /// When the last breath's rest ends: every breath, the last included, is in, rest, out, rest.
     var breathingEnd: Duration {
         breathingStart + pace.cycle * breathCount
     }

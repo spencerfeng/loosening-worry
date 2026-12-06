@@ -7,7 +7,7 @@ import Foundation
 final class FakeGuidedSound: GuidedSound {
     enum Call: Equatable {
         case play(String), pause, resume, stop, vibrate, doubleTap, queue(String), queueFrom(String, Duration)
-        case clearTones
+        case rest(Duration), clearTones
     }
 
     var clipLength = Duration.seconds(4)
@@ -83,6 +83,10 @@ final class FakeGuidedSound: GuidedSound {
     func queue(_ file: String, from offset: Duration) {
         calls.append(.queueFrom(file, offset))
         isActive = canStart
+    }
+
+    func queueRest(_ duration: Duration) {
+        calls.append(.rest(duration))
     }
 
     func clearTones() {

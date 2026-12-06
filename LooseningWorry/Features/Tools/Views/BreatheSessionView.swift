@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The breathing: the header with the length, voice or silent and End; the breaths so far and the time left; the
-/// circle with "Breathe in" or "Breathe out" in it, the voice's words under it while it speaks, and the pace; then
-/// Pause.
+/// circle with "Breathe in", "Breathe out" or, in each rest, "Pause" in it, the voice's words under it while it
+/// speaks, and the pace; then Pause.
 struct BreatheSessionView: View {
     let model: ToolRunViewModel
 
@@ -29,7 +29,11 @@ struct BreatheSessionView: View {
                 // The first two turns are read out, then VoiceOver stays quiet under the sound. Silent has no intro, so
                 // its first breath is there as the screen opens, and is read out then.
                 .onChange(of: breath?.phase, initial: true) { _, phase in
-                    if let phase, let breath, breath.number <= BreathePlan.voicedBreaths, !model.isPaused {
+                    // Nothing is said in a rest.
+                    if
+                        let phase, !phase.isRest, let breath, breath.number <= BreathePlan.voicedBreaths,
+                        !model.isPaused
+                    {
                         AccessibilityNotification.Announcement(String(localized: Self.word(for: phase))).post()
                     }
                 }
@@ -177,11 +181,12 @@ struct BreatheSessionView: View {
         switch phase {
         case .inhale: LocalizedStringResource("tool.breathe.in", defaultValue: "Breathe in")
         case .exhale: LocalizedStringResource("tool.breathe.out", defaultValue: "Breathe out")
+        case .restAfterIn, .restAfterOut: LocalizedStringResource("tool.breathe.pause", defaultValue: "Pause")
         }
     }
 }
 
-/// One segment per breath for 1 and 3 minutes; for 5 and 10, one continuous bar, as 30 to 75 segments would be too
+/// One segment per breath for 1 and 3 minutes; for 5 and 10, one continuous bar, as 25 to 60 segments would be too
 /// thin to read.
 private struct BreatheProgress: View {
     let plan: BreathePlan
@@ -214,7 +219,10 @@ private struct BreatheProgress: View {
 
     private func color(for number: Int) -> Theme.ColorRole {
         guard let breath else { return .stageSoft }
-        if number < breath.number || (number == breath.number && breath.progress == 1 && breath.phase == .exhale) {
+        // The last breath is done only once its rest is over.
+        let isDone = number < breath.number
+            || (number == breath.number && breath.progress == 1 && breath.phase == .restAfterOut)
+        if isDone {
             return .stageInk
         }
         return number == breath.number ? .stageInkSecondary : .stageSoft

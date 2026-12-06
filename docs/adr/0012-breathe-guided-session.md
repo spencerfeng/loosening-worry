@@ -23,6 +23,12 @@ close, then a soft ocean with a chime at each turn, or in silent mode, taps.
   turns, the in and out cues on breaths 1 and 2 (0.15 s after the turn), and the reminders (0.3 s after an out-breath's
   turn). The time left and the reminders count the breathing only, from breath 1, so the intro doesn't move them and
   silent places them alike.
+- Each breath is in, a second's pause, out, another second's pause (4·1·6·1 at Steady, 3·1·5·1 at Gentle), the last
+  breath's pause included, so 1 minute at Steady is 5 breaths of 12 seconds. In code the breath's gap is a rest
+  (`BreathPace.rest`, `.restAfterIn` / `.restAfterOut`), keeping "pause" for pausing the session; on screen it reads
+  "Pause". A breath counts as completed once its out-breath ends, so ending in the last rest still saves every breath. In a pause the circle holds still and
+  reads "Pause", and nothing is said, tapped or chimed; the ocean and chime files fade at their ends, and a second of
+  silence (`GuidedSound.queueRest`) is queued after each, so the next phase still starts on the sample.
 - `BreathePlayer` plays the plan on its own clock. Whether a turn sounds the ocean and chime or taps is decided as it
   comes, so switching between voice and silent mid-session keeps the timeline. The ocean and chime files are queued one
   phase ahead on a second audio player (`GuidedSound.queue`), so the ocean runs without gaps; voice lines and taps are

@@ -1,32 +1,55 @@
 import Foundation
 
-/// Where the breathing is at a moment, at a pace: in or out, how far through, and which breath, for the circle and
-/// the words in it.
+/// Where the breathing is at a moment, at a pace: in, rest, out or rest, how far through, and which breath, for the
+/// circle and the words in it.
 enum BreathPattern {
-    /// Where the breathing is `time` into `count` breaths at `pace`. The last moment is the end of the last breath,
-    /// not the start of another.
+    /// Where the breathing is `time` into `count` breaths at `pace`. The last moment is the end of the last breath's
+    /// rest, not the start of another breath.
     static func breath(at time: Duration, pace: BreathPace, of count: Int) -> Breath {
-        guard time < pace.cycle * count else { return Breath(phase: .exhale, progress: 1, number: count) }
-        let cycles = max(time, .zero) / pace.cycle
-        let number = Int(cycles.rounded(.down))
-        let into = pace.cycle * (cycles - Double(number))
-        return into < pace.inhale
-            ? Breath(phase: .inhale, progress: into / pace.inhale, number: number + 1)
-            : Breath(phase: .exhale, progress: (into - pace.inhale) / pace.exhale, number: number + 1)
+        guard time < pace.cycle * count else { return Breath(phase: .restAfterOut, progress: 1, number: count) }
+        let number = Int(max(time, .zero) / pace.cycle)
+        var into = max(time, .zero) - pace.cycle * number
+        for (phase, length) in phases(of: pace) {
+            if into < length {
+                return Breath(phase: phase, progress: into / length, number: number + 1)
+            }
+            into -= length
+        }
+        return Breath(phase: .restAfterOut, progress: 1, number: number + 1)
     }
 
-    /// How full the circle is for `breath`, from 0 to 1: it eases full over the in-breath and empty over the
-    /// out-breath, slowest at the turns, as breathing is.
+    /// A breath's four phases in order, with how long each lasts.
+    private static func phases(of pace: BreathPace) -> [(Breath.Phase, Duration)] {
+        [
+            (.inhale, pace.inhale),
+            (.restAfterIn, BreathPace.rest),
+            (.exhale, pace.exhale),
+            (.restAfterOut, BreathPace.rest),
+        ]
+    }
+
+    /// How full the circle is for `breath`, from 0 to 1: it eases full over the in-breath, holds full in the rest,
+    /// eases empty over the out-breath and holds small in the next rest, slowest at the turns, as breathing is.
     static func size(of breath: Breath) -> Double {
         let eased = (1 - cos(.pi * breath.progress)) / 2
-        return breath.phase == .inhale ? eased : 1 - eased
+        return switch breath.phase {
+        case .inhale: eased
+        case .restAfterIn: 1
+        case .exhale: 1 - eased
+        case .restAfterOut: 0
+        }
     }
 }
 
 /// A moment in the breathing.
 struct Breath: Equatable {
     enum Phase {
-        case inhale, exhale
+        case inhale, restAfterIn, exhale, restAfterOut
+
+        /// Whether it's one of the rests, when the circle holds still, reads "Pause", and nothing is said.
+        var isRest: Bool {
+            self == .restAfterIn || self == .restAfterOut
+        }
     }
 
     let phase: Phase

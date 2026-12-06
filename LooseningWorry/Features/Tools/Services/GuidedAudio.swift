@@ -119,6 +119,21 @@ final class GuidedAudio: GuidedSound {
         }
     }
 
+    func queueRest(_ duration: Duration) {
+        let format = bed.outputFormat(forBus: 0)
+        let frames = AVAudioFrameCount(duration / .seconds(1) * format.sampleRate)
+        guard
+            engine.isRunning, frames > 0,
+            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)
+        else { return }
+        // Silence that holds the place, so the next phase starts on time.
+        buffer.frameLength = frames
+        for channel in 0 ..< Int(format.channelCount) {
+            buffer.floatChannelData?[channel].update(repeating: 0, count: Int(frames))
+        }
+        bed.scheduleBuffer(buffer, at: nil)
+    }
+
     func clearTones() {
         bed.stop()
     }
